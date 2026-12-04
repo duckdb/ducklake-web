@@ -183,6 +183,7 @@ You can run the _catalog database_ anywhere, e.g., in an AWS Aurora database.
 <div class="answer" markdown="1">
 
 Yes! We released [DuckLake 1.0]({% post_url 2026-04-13-ducklake-10 %}) in April 2026. This includes a production-ready specification and a production-ready [`ducklake` DuckDB extension]({% link docs/stable/duckdb/introduction.md %}), with guaranteed backward-compatibility.
+[DuckLake 1.1]({% post_url 2026-10-21-ducklake-11 %}), released in October 2026, is a minor release that ships new features while keeping compatibility with DuckLake 1.0.
 
 </div>
 
