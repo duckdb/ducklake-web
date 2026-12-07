@@ -414,7 +414,7 @@ body.documentation .docs-label {
 		justify-content: flex-start;
 		gap: 20px;
 		position: fixed;
-		top: $site-header-height;
+		top: var(--mobile-menu-top, $site-header-height);
 		right: 0;
 		bottom: 0;
 		left: 0;
@@ -429,6 +429,7 @@ body.documentation .docs-label {
 		background: var(--main-body-background-color, #FCFCFC);
 		backdrop-filter: none;
 		visibility: hidden;
+		transition: opacity .2s, transform .2s, visibility .2s;
 
 		&.slidein {
 			max-height: none;
@@ -462,8 +463,9 @@ body.documentation .docs-label {
 			text-align: left;
 			padding: 0 12px;
 			border: 1px solid var(--border-color);
-			border-radius: 8px;
+			border-radius: var(--page-radius-s, 6px);
 			background: none;
+			font-weight: 400;
 			color: var(--menu-topmenu-searchbar-shortcut-text-color, #999999);
 			cursor: pointer;
 
@@ -714,8 +716,9 @@ body.documentation .docs-label {
 			height: 36px;
 			padding: 0 12px;
 			border: 1px solid var(--border-color);
-			border-radius: 8px;
+			border-radius: var(--page-radius-s, 6px);
 			background: none;
+			font-weight: 400;
 			color: var(--menu-topmenu-searchbar-shortcut-text-color, #999999);
 			cursor: pointer;
 
