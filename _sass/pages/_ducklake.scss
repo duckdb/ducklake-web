@@ -68,6 +68,11 @@ a.github:hover .starcount{
 	color: var(--lake-topmenu-text-color-hover, #357197);
 }
 
+html.darkmode body header .starcount::before,
+html.darkmode body header a.github:hover .starcount::before{
+	background-image: none;
+}
+
 header .headerline .headercontent .landingmenu nav.megamenu {
 	.mm-trigger:hover,
 	.mm-trigger[aria-expanded="true"] {
