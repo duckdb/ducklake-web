@@ -331,8 +331,8 @@ Yes, the DuckDB `iceberg` extension provides the [`iceberg_to_ducklake` function
 This allows querying Iceberg tables as if they were DuckLake tables, including their previous snapshots.
 Tables that contain equality delete files cannot be converted.
 
-This also works for Iceberg tables written by ingestion tools such as [OLake Go](https://olake.io/docs/), which replicates Postgres, MySQL, MongoDB, Oracle, SQL Server, DB2, Kafka and S3 into Apache Iceberg with CDC.
-OLake Go writes equality delete files by default. To keep its tables convertible, set the stream's [`update_type`](https://olake.io/docs/install/docker-cli/#streams-config) to `pos`, which writes positional delete files.
+This also applies to Iceberg tables written by ingestion tools such as [OLake Go](https://olake.io/docs/), which replicates Postgres, MySQL, MongoDB, Oracle, SQL Server, DB2, Kafka and S3 into Apache Iceberg with CDC.
+OLake Go writes Iceberg tables using one of three [row-level delete formats](https://olake.io/docs/understanding/compatibility-engines/#delete-format-support-by-query-engine): equality deletes, positional deletes, or deletion vectors.
 
 </div>
 
