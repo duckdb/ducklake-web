@@ -35,6 +35,10 @@ Additionally, DuckLake currently has implementations for the following libraries
 * [Trino brikk/trino-ducklake](https://github.com/brikk/ducklake-integrations/tree/main/jvm/trino-ducklake)
 * [PostgreSQL (`pg_ducklake`)](https://github.com/relytcloud/pg_ducklake)
 
+## Querying Iceberg Tables
+
+The DuckDB `iceberg` extension provides the [`iceberg_to_ducklake` function](https://duckdb.org/docs/current/core_extensions/iceberg/iceberg_functions#iceberg_to_ducklake), which copies the metadata of an attached Iceberg catalog to a DuckLake catalog. This allows querying Iceberg tables as if they were DuckLake tables, including tables written by ingestion tools such as [OLake Go](https://olake.io/docs/), which replicates Postgres, MySQL, MongoDB, Oracle, SQL Server, DB2, Kafka and S3 into Apache Iceberg with CDC.
+
 ## List of Hosted DuckLakes
 
 MotherDuck offers a [hosted solution for DuckLake 1.0](https://motherduck.com/blog/announcing-ducklake-1-0-on-motherduck/), currently in public preview.
