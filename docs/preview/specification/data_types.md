@@ -41,7 +41,7 @@ The types of columns are defined in the `column_type` field of the `ducklake_col
 | `json`           | JSON                                                                                         |
 | `uuid`           | [Universally unique identifier](https://en.wikipedia.org/wiki/Universally_unique_identifier) |
 
-The `null` type requires DuckLake format version 1.1 and is spelled `"NULL"` in DuckDB SQL.
+The `null` type requires DuckLake format version 1.1 or later and is spelled `"NULL"` in DuckDB SQL.
 It can also occur inside a list, struct, or map.
 
 ## Nested Types
@@ -67,7 +67,7 @@ The `variant` type is similar to JSON but is more strongly typed internally, sup
 Variants can be **shredded** into their constituent primitive types when all rows share a consistent schema for a given sub-field. Shredded fields are stored and queried with the same efficiency as native primitive columns. Per-file statistics for fully shredded sub-fields are recorded in the [`ducklake_file_variant_stats`]({% link docs/preview/specification/tables/ducklake_file_variant_stats.md %}) table.
 
 > The `variant` type is natively supported in DuckDB. For catalog databases that do not have a native variant type (e.g., PostgreSQL, SQLite), variants are encoded as blobs for data inlining.
-> Inlining variants in these catalogs requires DuckLake format version 1.1.
+> Inlining variants in these catalogs requires DuckLake format version 1.1 or later.
 
 ## Geometry Types
 

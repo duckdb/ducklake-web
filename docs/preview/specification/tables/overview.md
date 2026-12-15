@@ -3,9 +3,9 @@ layout: docu
 title: Tables
 ---
 
-DuckLake 2.0 uses 47 tables to store metadata and to stage data fragments for data inlining. Below we describe all those tables and their semantics.
+DuckLake 2.0 uses 48 tables to store metadata and to stage data fragments for data inlining. Below we describe all those tables and their semantics.
 
-The following figure shows the most important 11 tables defined by the DuckLake schema:
+The following figure shows the most important 11 tables of the DuckLake 1.0 schema. It does not show the `branch_id` columns and the visibility tables of DuckLake 2.0:
 
 ![DuckLake schema]({% link images/schema/ducklake-schema-v1.0-light.svg %}){: .lightmode-img }
 ![DuckLake schema]({% link images/schema/ducklake-schema-v1.0-dark.svg %}){: .darkmode-img }
@@ -19,6 +19,7 @@ The following figure shows the most important 11 tables defined by the DuckLake 
 ## Branches
 
 * [`ducklake_branch`]({% link docs/preview/specification/tables/ducklake_branch.md %})
+* [`ducklake_snapshot_remap`]({% link docs/preview/specification/tables/ducklake_snapshot_remap.md %})
 
 ## DuckLake Schema
 
@@ -128,6 +129,7 @@ CREATE TABLE ducklake_schema_versions (begin_snapshot BIGINT, schema_version BIG
 CREATE TABLE ducklake_schema_visibility (branch_id BIGINT, schema_id BIGINT, row_branch_id BIGINT, row_snapshot BIGINT, end_snapshot BIGINT, PRIMARY KEY(branch_id, schema_id, row_branch_id, row_snapshot));
 CREATE TABLE ducklake_snapshot (snapshot_id BIGINT, snapshot_time TIMESTAMP WITH TIME ZONE, schema_version BIGINT, next_catalog_id BIGINT, next_file_id BIGINT, branch_id BIGINT DEFAULT 0, PRIMARY KEY(branch_id, snapshot_id));
 CREATE TABLE ducklake_snapshot_changes (snapshot_id BIGINT, changes_made VARCHAR, author VARCHAR, commit_message VARCHAR, commit_extra_info VARCHAR, branch_id BIGINT DEFAULT 0, PRIMARY KEY(branch_id, snapshot_id));
+CREATE TABLE ducklake_snapshot_remap (branch_id BIGINT, merge_snapshot_id BIGINT, old_branch_id BIGINT, old_snapshot_id BIGINT, new_snapshot_id BIGINT, PRIMARY KEY(branch_id, new_snapshot_id));
 CREATE TABLE ducklake_snapshot_tag (tag_name VARCHAR, snapshot_id BIGINT, begin_snapshot BIGINT, expires_at TIMESTAMP WITH TIME ZONE, branch_id BIGINT DEFAULT 0, snapshot_branch_id BIGINT DEFAULT 0);
 CREATE TABLE ducklake_snapshot_tag_visibility (branch_id BIGINT, tag_name VARCHAR, row_branch_id BIGINT, row_snapshot BIGINT, end_snapshot BIGINT, PRIMARY KEY(branch_id, tag_name, row_branch_id, row_snapshot));
 CREATE TABLE ducklake_sort_expression (sort_id BIGINT, table_id BIGINT, sort_key_index BIGINT, expression VARCHAR, dialect VARCHAR, sort_direction VARCHAR, null_order VARCHAR);

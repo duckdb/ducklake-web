@@ -40,13 +40,13 @@ MERGE INTO people
     WHEN MATCHED THEN UPDATE
     WHEN NOT MATCHED THEN INSERT;
 
-FROM people;
+FROM people ORDER BY id;
 ```
 
 |   id | name  |   salary |
 | ---: | ----- | -------: |
-|    2 | Anna  | 100000.0 |
 |    1 | John  | 105000.0 |
+|    2 | Anna  | 100000.0 |
 |    3 | Sarah |  95000.0 |
 
 
@@ -63,14 +63,14 @@ MERGE INTO people
     ON (salary_updates.id = people.id)
     WHEN MATCHED THEN UPDATE SET salary = salary_updates.salary;
 
-FROM people;
+FROM people ORDER BY id;
 ```
 
 |   id | name  |   salary |
 | ---: | ----- | -------: |
+|    1 | John  |  98000.0 |
 |    2 | Anna  | 100000.0 |
 |    3 | Sarah |  95000.0 |
-|    1 | John  |  98000.0 |
 
 Another common pattern is to receive a delete set of rows, which may only contain ids of rows to be deleted.
 
@@ -83,7 +83,7 @@ MERGE INTO people
     ON (deletes.id = people.id)
     WHEN MATCHED THEN DELETE;
 
-FROM people;
+FROM people ORDER BY id;
 ```
 
 |   id | name  |   salary |
@@ -103,7 +103,7 @@ MERGE INTO people
     ON (deletes.id = people.id)
     WHEN MATCHED AND people.salary >= 100_000.0 THEN DELETE;
 
-FROM people;
+FROM people ORDER BY id;
 ```
 
 |   id | name  |  salary |

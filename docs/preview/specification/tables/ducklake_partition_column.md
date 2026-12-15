@@ -36,6 +36,6 @@ The table of supported transforms is as follows.
 
 For `timestamptz_ns` columns, use an `epoch_*` transform.
 
-The `epoch_*` transforms require DuckLake format version 1.1 and can return negative values for dates before the epoch. For timestamps with time zones, they use the UTC instant. The transformed values are stored in [`ducklake_file_partition_value`]({% link docs/preview/specification/tables/ducklake_file_partition_value.md %}).
+The `epoch_*` transforms require DuckLake format version 1.1 or later and can return negative values for dates before the epoch. For timestamps with time zones, they use the UTC instant. The transformed values are stored in [`ducklake_file_partition_value`]({% link docs/preview/specification/tables/ducklake_file_partition_value.md %}).
 
 When a bucketed column's type changes its hash representation, a new partition specification is created. Existing files keep their original `partition_id`.

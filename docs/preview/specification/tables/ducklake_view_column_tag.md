@@ -4,7 +4,7 @@ title: ducklake_view_column_tag
 ---
 
 View columns can also have tags, which are defined in this table.
-View column tags require DuckLake format version 1.1.
+View column tags require DuckLake format version 1.1 or later.
 
 | Column name      | Column type |     |
 | ---------------- | ----------- | --- |

@@ -25,6 +25,7 @@ The `ducklake_snapshot_changes` table contains a summary of changes made by a sn
     - `created_table_macro:⟨schema_path⟩.⟨macro_name⟩`{:.language-sql .highlight}: the snapshot created a table macro.
     - `inserted_into_table:⟨table_id⟩`{:.language-sql .highlight}: the snapshot inserted data into the given table.
     - `deleted_from_table:⟨table_id⟩`{:.language-sql .highlight}: the snapshot deleted data from the given table.
+    - `delete_attempted_on_table:⟨table_id⟩`{:.language-sql .highlight}: a transaction on a branch other than `main` ran a `DELETE` on the given table that removed no rows. A merge checks these entries against the inserts of the branch it merges into.
     - `compacted_table:⟨table_id⟩`{:.language-sql .highlight}: the snapshot ran a compaction operation on the given table. Written only by older DuckLake versions.
     - `merge_adjacent:⟨table_id⟩`{:.language-sql .highlight}: the snapshot merged adjacent files of the given table.
     - `rewrite_delete:⟨table_id⟩`{:.language-sql .highlight}: the snapshot rewrote files to remove deleted rows.
@@ -42,6 +43,7 @@ The `ducklake_snapshot_changes` table contains a summary of changes made by a sn
     - `dropped_tag:⟨tag_name⟩`{:.language-sql .highlight}: the snapshot dropped the snapshot tag with the given name.
     - `created_branch:⟨branch_name⟩`{:.language-sql .highlight}: the snapshot created a [branch]({% link docs/preview/specification/tables/ducklake_branch.md %}) with the given name.
     - `dropped_branch:⟨branch_name⟩`{:.language-sql .highlight}: the snapshot dropped the branch with the given name.
+    - `merged_branch:⟨branch_name⟩`{:.language-sql .highlight}: the snapshot merged the branch with the given name into the branch of the snapshot. The ids that the snapshots of the merged branch received are stored in the [`ducklake_snapshot_remap` table]({% link docs/preview/specification/tables/ducklake_snapshot_remap.md %}).
     - `expired_snapshot:⟨snapshot_id⟩`{:.language-sql .highlight}: the snapshot expired the given snapshot.
 - `author` is the author of the snapshot.
 - `commit_message` is the commit message associated with the snapshot.
@@ -55,5 +57,7 @@ Schema paths include all parent schema names, without the catalog name. For exam
 Snapshot expiration keeps rows in `ducklake_snapshot_changes` after removing the corresponding rows from `ducklake_snapshot`.
 The expiration itself is committed as a new snapshot that lists the expired snapshots.
 
-Dropping a branch inserts a row with the next `snapshot_id` of that branch and `changes_made` set to `NULL`.
-A concurrent commit on the dropped branch then fails on the primary key.
+Dropping, merging, or resetting a branch inserts a row with the next `snapshot_id` of that branch and `changes_made` set to `NULL`.
+A concurrent commit on that branch then fails on the primary key.
+The other rows of the branch are kept, so `branch_id` can refer to a branch that no longer has a row in the `ducklake_branch` table.
+A merge also copies the rows of the merged branch to the receiving branch under their new snapshot ids.

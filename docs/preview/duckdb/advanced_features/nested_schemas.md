@@ -4,7 +4,7 @@ title: Nested Schemas
 ---
 
 DuckLake supports schemas inside other schemas.
-Nested schemas require DuckLake format version 1.1.
+Nested schemas require DuckLake format version 1.1 or later.
 
 ## Examples
 

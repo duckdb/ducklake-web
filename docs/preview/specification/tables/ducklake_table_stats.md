@@ -16,3 +16,5 @@ This table contains table-level statistics.
 - `record_count` is the total amount of rows in the table. This can be approximate or `NULL` when unknown.
 - `next_row_id` is the row id for newly inserted rows. Used for row lineage tracking.
 - `file_size_bytes` is the total file size of all data files in the table. This can be approximate or `NULL` when unknown.
+
+`record_count` and `file_size_bytes` describe the `main` branch. A commit on another branch only advances `next_row_id`. Merging the branch updates `record_count` and `file_size_bytes`.

@@ -31,4 +31,4 @@ CREATE VIEW test_view (view_column) AS
 COMMENT ON COLUMN test_view.view_column IS 'very nice view column';
 ```
 
-View column comments use the view's output column names and require DuckLake format version 1.1.
+View column comments use the view's output column names and require DuckLake format version 1.1 or later.

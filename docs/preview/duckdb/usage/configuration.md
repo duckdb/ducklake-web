@@ -10,7 +10,7 @@ The `ducklake` extension also allows for some configuration regarding retry mech
 | Name                                       | Description                                                                                               | Default |
 | ------------------------------------------ | --------------------------------------------------------------------------------------------------------- | ------: |
 | `ducklake_default_data_inlining_row_limit` | Default row limit for data inlining across all connections (0 disables inlining)                          |    `10` |
-| `ducklake_default_version`                 | Version of new catalogs when `DUCKLAKE_VERSION` is not specified on `ATTACH` (`'1.0'`, `'1.1'` or `'2.0-dev1'`) | `NULL` |
+| `ducklake_default_version`                 | Version of new catalogs when `DUCKLAKE_VERSION` is not specified on `ATTACH` (`'1.0'`, `'1.1'`, or `'2.0-dev1'`) | `NULL` |
 | `ducklake_max_retry_count`                 | The maximum amount of retry attempts for a DuckLake transaction                                           |    `10` |
 | `ducklake_retry_backoff`                   | Backoff factor for exponentially increasing retry wait time                                               |   `1.5` |
 | `ducklake_retry_wait_ms`                   | Time between retries in ms                                                                                |   `100` |
@@ -49,10 +49,10 @@ Configuration is persisted in the [`ducklake_metadata`]({% link docs/preview/spe
 | `created_by`                   | Tool used to write the DuckLake                                                                           |          |
 | `data_inlining_row_limit`      | Maximum amount of rows to inline in a single insert                                                       | `10`     |
 | `data_path`                    | Path to data files                                                                                        |          |
-| `delete_older_than`            | How old unused files must be to be removed by cleanup functions                                           |          |
+| `delete_older_than`            | How old unused files must be to be removed by cleanup functions                                           | `2 days` |
 | `encrypted`                    | Whether or not to encrypt Parquet files written to the data path                                          | `false`  |
 | `expire_older_than`            | How old snapshots must be to be expired by default                                                        |          |
-| `hive_file_pattern`            | If partitioned data should be written in a Hive-style folder structure                                    | `true`   |
+| `hive_file_pattern`            | If partitioned data should be written in a Hive-style folder structure                                    | `true` (`false` for encrypted DuckLakes) |
 | `parquet_compression_level`    | Compression level for Parquet files written with `zstd` (ignored for other codecs)                                                                      | `3`      |
 | `parquet_compression`          | Compression algorithm for Parquet files (uncompressed, snappy, gzip, zstd, brotli, lz4, lz4_raw)          | `snappy` |
 | `parquet_row_group_size_bytes` | Number of bytes per row group in Parquet files                                                            |          |

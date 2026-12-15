@@ -89,7 +89,7 @@ DuckLake supports the following partition clauses:
 The `epoch_year`, `epoch_month`, `epoch_day`, and `epoch_hour` transforms count whole years, months, days, and hours since January 1, 1970, rounding down, so values before 1970 are negative.
 Unlike calendar transforms such as `month(ts)`, epoch transforms distinguish units across years: January 2020 has `month` value `1` and `epoch_month` value `600`.
 Epoch transforms use the UTC instant for timestamps with time zones, independently of the session's time zone.
-These transforms require DuckLake format version 1.1.
+These transforms require DuckLake format version 1.1 or later.
 
 When a column type change affects its bucket hash representation, DuckLake creates a new partition specification for subsequent writes.
 Existing files retain their earlier partition specification.

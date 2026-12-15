@@ -72,7 +72,6 @@ Let's observe what happens in DuckLake when we interact with a dataset. We will 
 We use the example DuckLake from above and disable data inlining so that the example writes files:
 
 ```sql
-ATTACH 'ducklake:my_ducklake.ducklake' AS my_ducklake;
 USE my_ducklake;
 CALL my_ducklake.set_option('data_inlining_row_limit', 0);
 ```

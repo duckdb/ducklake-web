@@ -57,6 +57,7 @@
                 {"page": "schema_versions", "url": "ducklake_schema_versions"},
                 {"page": "snapshot", "url": "ducklake_snapshot"},
                 {"page": "snapshot_changes", "url": "ducklake_snapshot_changes"},
+                {"page": "snapshot_remap", "url": "ducklake_snapshot_remap"},
                 {"page": "snapshot_tag", "url": "ducklake_snapshot_tag"},
                 {"page": "sort_expression", "url": "ducklake_sort_expression"},
                 {"page": "sort_info", "url": "ducklake_sort_info"},

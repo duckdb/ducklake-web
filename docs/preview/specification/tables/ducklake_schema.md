@@ -27,4 +27,4 @@ This table defines valid schemas.
 
 The snapshot at which a schema stops being valid is stored in `ducklake_schema_visibility`, one of the [row visibility tables]({% link docs/preview/specification/tables/row_visibility_tables.md %}).
 
-Nested schemas require DuckLake format version 1.1. Their relative `path` is relative to the catalog's `data_path`, not their parent's path. DuckDB uses a directory named after the nested schema's UUID.
+Nested schemas require DuckLake format version 1.1 or later. Their relative `path` is relative to the catalog's `data_path`, not their parent's path. DuckDB uses a directory named after the nested schema's UUID.

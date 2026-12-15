@@ -14,7 +14,7 @@ Create a view.
 CREATE VIEW v1 AS SELECT * FROM tbl;
 ```
 
-View columns support [`COMMENT ON COLUMN`]({% link docs/preview/duckdb/advanced_features/comments.md %}) with DuckLake format version 1.1.
+View columns support [`COMMENT ON COLUMN`]({% link docs/preview/duckdb/advanced_features/comments.md %}) with DuckLake format version 1.1 or later.
 
 References to the view's own DuckLake catalog are stored without the catalog name, allowing views to be queried after reattaching the catalog under a different alias.
 The stored SQL omits the DuckLake catalog name, so keep schema names distinct from other attached catalog names.

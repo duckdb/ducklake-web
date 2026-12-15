@@ -23,3 +23,5 @@ This table contains the valid snapshots in a DuckLake.
 
 The snapshot ids of a branch continue after the snapshot of its parent from which the branch was created. Two branches can therefore use the same `snapshot_id`.
 The ids that the next commit allocates are read from the [`ducklake_id_counter` table]({% link docs/preview/specification/tables/ducklake_id_counter.md %}), which all branches share.
+
+A merge moves the snapshots of the merged branch to the receiving branch, see the [`ducklake_snapshot_remap` table]({% link docs/preview/specification/tables/ducklake_snapshot_remap.md %}). The moved snapshots get new snapshot ids and the `snapshot_time`, `next_catalog_id`, and `next_file_id` of the snapshot that committed the merge.

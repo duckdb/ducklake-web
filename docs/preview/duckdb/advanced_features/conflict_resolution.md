@@ -3,11 +3,11 @@ layout: docu
 title: Conflict Resolution
 ---
 
-In DuckLake, snapshot identifiers are written in a sequential order.
+In DuckLake, snapshot identifiers are written in a sequential order within a [branch]({% link docs/preview/specification/tables/ducklake_branch.md %}).
 The first snapshot has `snapshot_id` 0, and subsequent snapshot ids are monotonically increasing such that the second snapshot has id 1, etc.
-The sequential nature of snapshot identifiers is used to **detect conflicts** between snapshots. The [`ducklake_snapshot` table]({% link docs/preview/specification/tables/ducklake_snapshot.md %}) has a `PRIMARY KEY` constraint defined over the `snapshot_id` column.
+The sequential nature of snapshot identifiers is used to **detect conflicts** between snapshots. The [`ducklake_snapshot` table]({% link docs/preview/specification/tables/ducklake_snapshot.md %}) has a `PRIMARY KEY` constraint defined over the `branch_id` and `snapshot_id` columns.
 
-When two connections try to write to a `ducklake` table, they will try to write a snapshot with the same identifier and one of the transactions will trigger a `PRIMARY KEY` constraint violation and fail to commit.
+When two connections try to write to the same branch, they will try to write a snapshot with the same identifier and one of the transactions will trigger a `PRIMARY KEY` constraint violation and fail to commit.
 When such a conflict occurs – we try to resolve the conflict. In many cases, such as when both transactions are inserting data into a table, we can retry the commit without having to rewrite any actual files.
 During conflict resolution, we query the [`ducklake_snapshot_changes` table]({% link docs/preview/specification/tables/ducklake_snapshot_changes.md %}) to figure out the high-level set of changes that other snapshots have made in the meantime.
 

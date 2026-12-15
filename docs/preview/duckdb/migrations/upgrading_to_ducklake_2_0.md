@@ -21,6 +21,9 @@ CALL ducklake_flush_inlined_data('my_ducklake');
 DETACH my_ducklake;
 ```
 
+`ducklake_flush_inlined_data` skips tables that have [`auto_compact`]({% link docs/preview/duckdb/usage/configuration.md %}) set to `false`.
+Enable the option for these tables before flushing and restore it afterwards.
+
 Then attach the catalog with `AUTOMATIC_MIGRATION` enabled:
 
 ```sql
@@ -46,7 +49,7 @@ Attach an existing catalog without requesting migration to keep its version.
 To create a new catalog at an older version, specify:
 
 ```sql
-ATTACH 'ducklake:compatible.ducklake' AS my_ducklake (DUCKLAKE_VERSION '1.1');
+ATTACH 'ducklake:compatible.ducklake' AS compatible_ducklake (DUCKLAKE_VERSION '1.1');
 ```
 
 Otherwise, new catalogs use version 2.0.
@@ -56,7 +59,7 @@ Use `RESET ducklake_default_version;` to clear it.
 Requesting a newer version for an existing catalog also requires `AUTOMATIC_MIGRATION true`.
 
 Branches and snapshot tags require DuckLake format version 2.0.
-Features such as [nested schemas]({% link docs/preview/duckdb/advanced_features/nested_schemas.md %}) and the `"NULL"` type require DuckLake format version 1.1.
+Features such as [nested schemas]({% link docs/preview/duckdb/advanced_features/nested_schemas.md %}) and the `"NULL"` type require DuckLake format version 1.1 or later.
 
 > Pinning the catalog format does not pin the DuckDB metadata file's storage version. DuckLake opens a DuckDB metadata file with the latest storage version of the running DuckDB, so any write from a newer DuckDB release can make the file unreadable by older DuckDB clients. Use the same DuckDB release for every client that opens the file, or use a PostgreSQL or SQLite catalog.
 
@@ -76,6 +79,16 @@ In that case, [expire the snapshots]({% link docs/preview/duckdb/maintenance/exp
 Catalogs from before 1.0 and catalogs labeled `1.1-dev1` require migration even for read-only use.
 `DUCKLAKE_VERSION '1.1-dev1'` is not accepted.
 Migrate through a writable attachment first.
+A catalog from before 1.0 that holds inlined rows cannot be attached at its current version.
+Migrate it to version 1.1 first, flush the inlined data, and then migrate to 2.0:
+
+```sql
+ATTACH 'ducklake:old_ducklake.ducklake' AS old_ducklake (AUTOMATIC_MIGRATION true, DUCKLAKE_VERSION '1.1');
+CALL ducklake_flush_inlined_data('old_ducklake');
+DETACH old_ducklake;
+ATTACH 'ducklake:old_ducklake.ducklake' AS old_ducklake (AUTOMATIC_MIGRATION true);
+```
+
 See [Troubleshooting]({% link docs/preview/duckdb/guides/troubleshooting.md %}) for version-mismatch errors.
 
 Version 1.1 reserves column names beginning with `_ducklake_`.

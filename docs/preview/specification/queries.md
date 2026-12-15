@@ -52,7 +52,7 @@ where
 
 - `⟨snapshot_id⟩`{:.language-sql .highlight} is a `BIGINT` referring to the `snapshot_id` column in the [`ducklake_snapshot` table]({% link docs/preview/specification/tables/ducklake_snapshot.md %}).
 
-A row is visible from its `begin_snapshot` until the `end_snapshot` stored in its [row visibility table]({% link docs/preview/specification/tables/row_visibility_tables.md %}). A row without an entry there is still valid.
+A row is visible from its `begin_snapshot` until the `end_snapshot` stored in its [row visibility table]({% link docs/preview/specification/tables/row_visibility_tables.md %}). A row without an entry there for `branch_id` `0` is still valid on `main`.
 
 `parent_schema_id` identifies a nested schema's parent.
 We follow the parent chain to construct its full name.
@@ -123,7 +123,7 @@ For the list of supported data types, please refer to the [“Data Types” page
 
 ### `SELECT`
 
-Now that we know the table structure we can query actual data from the Parquet files that store table data. We need to join the list of data files with the list of delete files (if any). There can be at most one delete file per file in a single snapshot.
+Now that we know the table structure we can query actual data from the Parquet files that store table data. We need to join the list of data files with the list of delete files (if any). On `main`, there can be at most one delete file per data file in a single snapshot.
 
 ```sql
 SELECT data.path AS data_file_path, del.path AS delete_file_path,
@@ -175,7 +175,8 @@ A file is part of the table from its add event until its delete event in the [`d
 
 Now we have a list of files. In order to reconstruct actual table rows, we need to read the rows from the `data_file_path` files and remove the rows labeled as deleted in the `delete_file_path`.
 If `data_partial_max` exceeds the requested snapshot, we filter rows by their `_ducklake_internal_snapshot_id`.
-For a partial Parquet delete file, we apply only the deletions whose `_ducklake_internal_snapshot_id` does not exceed the requested snapshot.
+For a Parquet delete file that contains the `_ducklake_internal_snapshot_id` column, we apply only the deletions whose `_ducklake_internal_snapshot_id` does not exceed the requested snapshot.
+`delete_partial_max` can be `NULL` for such a file.
 For a Puffin file, we select the deletion vector as described for the [delete file's format]({% link docs/preview/specification/tables/ducklake_delete_file.md %}).
 
 Not all files have to contain all the columns currently defined in the table, some files may also have columns that existed previously but have been removed.
@@ -285,7 +286,7 @@ Missing bounds cannot exclude a file.
 Any changes to data stored in DuckLake require the creation of a new snapshot. We need to:
 
 - create a new snapshot in [`ducklake_snapshot`]({% link docs/preview/specification/tables/ducklake_snapshot.md %}),
-- log the changes a snapshot made in [`ducklake_snapshot_changes`]({% link docs/preview/specification/tables/ducklake_snapshot_changes.md %}) and
+- log the changes a snapshot made in [`ducklake_snapshot_changes`]({% link docs/preview/specification/tables/ducklake_snapshot_changes.md %}), and
 - store the next unused ids in [`ducklake_id_counter`]({% link docs/preview/specification/tables/ducklake_id_counter.md %})
 
 ```sql
@@ -461,6 +462,17 @@ where
 - `⟨table_id⟩`{:.language-sql .highlight} is the identifier of the new table.
 - `⟨next_column_id⟩`{:.language-sql .highlight} is one above the highest `column_id` of the new table.
 
+Finally, we record the schema version with which the table starts in the [`ducklake_schema_versions` table]({% link docs/preview/specification/tables/ducklake_schema_versions.md %}):
+
+```sql
+INSERT INTO ducklake_schema_versions (begin_snapshot, schema_version, table_id, branch_id)
+VALUES (⟨snapshot_id⟩, ⟨schema_version⟩, ⟨table_id⟩, 0);
+```
+
+where
+
+- `⟨schema_version⟩`{:.language-sql .highlight} is the `schema_version` of the new snapshot.
+
 ### `DROP TABLE`
 
 Dropping a table in DuckLake requires ending all versioned metadata entries corresponding to the dropped table ID.
@@ -478,13 +490,15 @@ SELECT 0, t.table_id, t.branch_id, t.begin_snapshot, ⟨snapshot_id⟩
 FROM ducklake_table AS t
 WHERE
     t.table_id = ⟨table_id⟩ AND
+    t.branch_id = 0 AND
     NOT EXISTS (
         SELECT 1
         FROM ducklake_table_visibility AS vis
         WHERE
             vis.table_id = t.table_id AND
             vis.row_branch_id = t.branch_id AND
-            vis.row_snapshot = t.begin_snapshot
+            vis.row_snapshot = t.begin_snapshot AND
+            vis.branch_id = 0
     );
 ```
 
@@ -537,7 +551,9 @@ INSERT INTO ducklake_schema_visibility (
 )
 SELECT 0, schema_id, branch_id, begin_snapshot, ⟨snapshot_id⟩
 FROM ducklake_schema
-WHERE schema_id = ⟨schema_id⟩;
+WHERE
+    schema_id = ⟨schema_id⟩ AND
+    branch_id = 0;
 ```
 
 where
@@ -754,7 +770,9 @@ Notes:
 
 - In DuckLake, the strategy used for `DELETE` operations is **merge-on-read**. Delete files are referenced in the [`ducklake_delete_file` table]({% link docs/preview/specification/tables/ducklake_delete_file.md %}).
 
-- `DELETE` operations do not update the [`ducklake_table_stats` table]({% link docs/preview/specification/tables/ducklake_table_stats.md %}) or the column statistics. `record_count` keeps counting the rows of the live data files, including rows marked as deleted, and DuckDB compares it with the live row count to decide whether the column bounds are exact. The column bounds stay valid because deletions do not violate them.
+- A `DELETE` that writes a delete file does not update the [`ducklake_table_stats` table]({% link docs/preview/specification/tables/ducklake_table_stats.md %}) or the column statistics. `record_count` keeps counting the rows of the live data files, including rows marked as deleted, and DuckDB compares it with the live row count to decide whether the column bounds are exact. The column bounds stay valid because deletions do not violate them.
+
+- A `DELETE` that removes all remaining rows of a data file writes no delete file. It inserts a delete event for the data file into the [`ducklake_file_visibility` table]({% link docs/preview/specification/tables/ducklake_file_visibility.md %}), subtracts the file from `record_count` and `file_size_bytes`, and can recompute the column statistics as described for the [`ducklake_table_column_stats` table]({% link docs/preview/specification/tables/ducklake_table_column_stats.md %}). Such a commit advances `next_file_id`.
 
 ### `UPDATE`
 

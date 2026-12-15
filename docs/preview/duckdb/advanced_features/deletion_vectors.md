@@ -33,7 +33,8 @@ The `write_deletion_vectors` option set with `set_option` or `ALTER TABLE ... SE
 With [data inlining]({% link docs/preview/duckdb/advanced_features/data_inlining.md %}) enabled, small deletions can remain in the metadata catalog until flushed.
 `ducklake_flush_inlined_data` also uses the configured delete file format.
 
-In DuckLake format version 1.1, deletions from multiple snapshots of the same data file can be consolidated into one Puffin file while retaining the snapshot information needed for [time travel]({% link docs/preview/duckdb/usage/time_travel.md %}) and the [data change feed]({% link docs/preview/duckdb/advanced_features/data_change_feed.md %}).
+Starting with DuckLake format version 1.1, deletions from multiple snapshots of the same data file can be consolidated into one Puffin file while retaining the snapshot information needed for [time travel]({% link docs/preview/duckdb/usage/time_travel.md %}) and the [data change feed]({% link docs/preview/duckdb/advanced_features/data_change_feed.md %}).
 Catalogs pinned to format version 1.0 fall back to Parquet delete files for deletions spanning multiple snapshots.
 
-Puffin deletion-vector files are written without encryption, including when the catalog was initialized with [`ENCRYPTED`]({% link docs/preview/duckdb/advanced_features/encryption.md %}).
+Puffin deletion-vector files are not encrypted.
+A catalog initialized with [`ENCRYPTED`]({% link docs/preview/duckdb/advanced_features/encryption.md %}) therefore ignores `write_deletion_vectors` and writes encrypted Parquet delete files.

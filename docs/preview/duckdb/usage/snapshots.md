@@ -69,9 +69,6 @@ But after detaching and reattaching, it will return `NULL` until another change 
 An author and commit message can also be added in the context of a transaction. Optionally, you can also add some extra information.
 
 ```sql
-ATTACH 'ducklake:my_ducklake.duckdb' AS my_ducklake;
-CREATE TABLE my_ducklake.people (a INTEGER, b VARCHAR);
-
 -- Begin Transaction
 BEGIN;
 INSERT INTO my_ducklake.people VALUES (1, 'pedro');
@@ -92,4 +89,5 @@ SELECT * FROM my_ducklake.snapshots();
 | ----------: | ----------------------------- | -------------: | ------------------------------ | ------ | ---------------- | --------------------- |
 |           0 | 2026-04-10 12:57:40.148846+02 |              0 | {schemas_created=[main]}       | NULL   | NULL             | NULL                  |
 |           1 | 2026-04-10 12:57:40.155454+02 |              1 | {tables_created=[main.people]} | NULL   | NULL             | NULL                  |
-|           2 | 2026-04-10 12:57:40.168217+02 |              1 | {inlined_insert=[1]}           | Pedro  | Inserting myself | {'foo': 7, 'bar': 10} |
+|           2 | 2026-04-10 12:57:40.168217+02 |              1 | {inlined_insert=[1]}           | NULL   | NULL             | NULL                  |
+|           3 | 2026-04-10 12:57:40.181309+02 |              1 | {inlined_insert=[1]}           | Pedro  | Inserting myself | {'foo': 7, 'bar': 10} |

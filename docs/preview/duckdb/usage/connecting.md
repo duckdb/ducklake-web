@@ -26,7 +26,7 @@ ATTACH 'ducklake:⟨secret_name⟩';
 Connect to DuckLake, reading the configuration from the default (unnamed) secret:
 
 ```sql
-ATTACH 'ducklake:';
+ATTACH 'ducklake:' AS my_ducklake;
 ```
 
 Connect to DuckLake, reading the configuration from the secret named `my_secret`:
@@ -104,7 +104,7 @@ The following parameters are supported for `ATTACH`:
 | `CREATE_IF_NOT_EXISTS`                             | Creates a new DuckLake if the specified one does not already exist                                                      | `true` (`false` with `READ_ONLY`)                                                                                 |
 | `DATA_INLINING_ROW_LIMIT`                          | The number of rows for which [data inlining]({% link docs/preview/duckdb/advanced_features/data_inlining.md %}) is used  | `ducklake_default_data_inlining_row_limit` (`10`)                                                                                     |
 | `DATA_PATH`                                        | The storage location of the data files                                                                                  | `⟨metadata_file⟩.files`{:.language-sql .highlight} for DuckDB files, required otherwise |
-| `DUCKLAKE_VERSION`                                 | Requested catalog version: `'1.0'`, `'1.1'` or `'2.0-dev1'` (migration also requires `AUTOMATIC_MIGRATION`)              | `ducklake_default_version` for new catalogs                                            |
+| `DUCKLAKE_VERSION`                                 | Requested catalog version: `'1.0'`, `'1.1'`, or `'2.0-dev1'` (migration also requires `AUTOMATIC_MIGRATION`)              | `ducklake_default_version` for new catalogs                                            |
 | `ENCRYPTED`                                        | Whether or not data is stored encrypted                                                                                 | `false`                                                                                 |
 | `META_⟨PARAMETER_NAME⟩`{:.language-sql .highlight} | Pass `⟨PARAMETER_NAME⟩`{:.language-sql .highlight} to the catalog server                                                |                                                                                         |
 | `METADATA_CATALOG`                                 | The name of the attached catalog database                                                                               | `__ducklake_metadata_⟨ducklake_name⟩`{:.language-sql .highlight}                        |
@@ -135,7 +135,7 @@ Secrets support the following parameters. Other options, such as `READ_ONLY` and
 | Name                  | Description                                          | Default |
 | --------------------- | ---------------------------------------------------- | ------- |
 | `DATA_PATH`           | The storage location of the data files               |         |
-| `DUCKLAKE_VERSION`    | Requested catalog version, `'1.0'`, `'1.1'` or `'2.0-dev1'` |   |
+| `DUCKLAKE_VERSION`    | Requested catalog version, `'1.0'`, `'1.1'`, or `'2.0-dev1'` |   |
 | `ENCRYPTED`           | Whether or not data is stored encrypted              |         |
 | `METADATA_CATALOG`    | Name of the attached metadata database               |         |
 | `METADATA_SCHEMA`     | Schema containing the metadata tables                |         |

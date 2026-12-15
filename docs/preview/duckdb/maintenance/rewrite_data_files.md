@@ -92,3 +92,6 @@ SELECT schema_name, table_name, sum(files_created) AS total_output_files
 FROM ducklake_rewrite_data_files('my_ducklake')
 GROUP BY schema_name, table_name;
 ```
+
+The rewritten data files and their delete files are not removed right away.
+They are scheduled for deletion once the snapshot created by the rewrite has been [expired]({% link docs/preview/duckdb/maintenance/expire_snapshots.md %}), and can then be removed with [`ducklake_cleanup_old_files`]({% link docs/preview/duckdb/maintenance/cleanup_of_files.md %}).

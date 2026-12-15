@@ -44,7 +44,6 @@ ATTACH 'ducklake:inlining.duckdb' AS my_ducklake (DATA_INLINING_ROW_LIMIT 10);
 The `data_inlining_row_limit` option can be persisted in the DuckLake metadata at the table, schema, or global level. A persisted value takes priority over both the global DuckDB default and the ATTACH parameter:
 
 ```sql
-ATTACH 'ducklake:inlining.duckdb' AS my_ducklake;
 USE my_ducklake;
 CREATE TABLE t (a INT);
 CALL my_ducklake.set_option('data_inlining_row_limit', 10, table_name => 't');
@@ -90,9 +89,6 @@ User columns named `row_id`, `begin_snapshot`, and `end_snapshot` can then be in
 For example, when inserting a low number of rows, data is automatically inlined:
 
 ```sql
-ATTACH 'ducklake:inlining.duckdb' AS my_ducklake (DATA_INLINING_ROW_LIMIT 10);
-USE my_ducklake;
-
 CREATE TABLE tbl (col INTEGER);
 -- Inserting 3 rows – below the threshold, data is inlined
 INSERT INTO tbl VALUES (1), (2), (3);
@@ -155,15 +151,12 @@ ducklake_inlined_delete_⟨table_id⟩ (
 For example, with deletion inlining enabled, a small delete produces no new Parquet delete file:
 
 ```sql
-ATTACH 'ducklake:inlining.duckdb' AS my_ducklake (DATA_INLINING_ROW_LIMIT 10);
-USE my_ducklake;
-
-CREATE TABLE tbl (col INTEGER);
+CREATE TABLE tbl_deletes (col INTEGER);
 -- Insert enough rows to exceed the threshold, so they go to Parquet
-INSERT INTO tbl FROM range(100);
+INSERT INTO tbl_deletes FROM range(100);
 
 -- Delete 2 rows – below the threshold, stored inline
-DELETE FROM tbl WHERE col < 2;
+DELETE FROM tbl_deletes WHERE col < 2;
 -- No new delete file is created
 SELECT count(*) FROM glob('inlining.duckdb.files/**/*.parquet') WHERE file LIKE '%-delete.parquet';
 ```
@@ -186,7 +179,7 @@ DuckDB and Quack store inlined data using native DuckDB types.
 
 When using PostgreSQL or SQLite as the metadata catalog, nested types (`STRUCT`, `MAP`, and `LIST`) are stored as `VARCHAR` strings in the inlined data table. DuckLake automatically casts the values back to the correct type when reading.
 
-Inlining of `VARIANT` columns is supported with DuckDB and Quack, and with PostgreSQL and SQLite when using DuckLake format version 1.1.
+Inlining of `VARIANT` columns is supported with DuckDB and Quack, and with PostgreSQL and SQLite when using DuckLake format version 1.1 or later.
 PostgreSQL and SQLite use a binary encoding that preserves type information, including for `VARIANT` fields nested inside `STRUCT`, `MAP`, or `LIST` values.
 
 > Warning DuckDB cannot write SQL types such as `STRUCT(v VARIANT)` or `VARIANT[]` to Parquet, so flushing them, running `CHECKPOINT`, or exceeding the inlining limit fails.
@@ -211,7 +204,7 @@ Flush inlined data only within a specific schema:
 ```sql
 CALL ducklake_flush_inlined_data(
     'my_ducklake',
-    schema_name => 'my_schema'
+    schema_name => 'main'
 );
 ```
 
@@ -220,7 +213,7 @@ Flush inlined data for a specific table in the default `main` schema:
 ```sql
 CALL ducklake_flush_inlined_data(
     'my_ducklake',
-    table_name => 'my_table'
+    table_name => 'tbl'
 );
 ```
 
@@ -229,8 +222,8 @@ Flush inlined data for a specific table in a specific schema:
 ```sql
 CALL ducklake_flush_inlined_data(
     'my_ducklake',
-    schema_name => 'my_schema',
-    table_name => 'my_table'
+    schema_name => 'main',
+    table_name => 'tbl'
 );
 ```
 
@@ -262,8 +255,8 @@ By default, when flushing inlined deletions (rows deleted from existing Parquet 
 For example:
 
 ```sql
-ATTACH 'ducklake:inlining.duckdb' AS my_ducklake (DATA_PATH 'data/', DATA_INLINING_ROW_LIMIT 10);
-USE my_ducklake;
+ATTACH 'ducklake:inlining_flush.duckdb' AS flush_ducklake (DATA_PATH 'data/', DATA_INLINING_ROW_LIMIT 10);
+USE flush_ducklake;
 
 CREATE TABLE t1 (a INTEGER);
 INSERT INTO t1 VALUES (1), (2), (3), (4), (5), (6), (7), (8);
@@ -272,7 +265,7 @@ DELETE FROM t1 WHERE a = 2;
 DELETE FROM t1 WHERE a = 5;
 
 -- Flush materializes data to Parquet and creates a deletion file with snapshot information
-CALL ducklake_flush_inlined_data('my_ducklake');
+CALL ducklake_flush_inlined_data('flush_ducklake');
 ```
 
 After flushing, time travel to snapshots before the deletions still returns the deleted rows:

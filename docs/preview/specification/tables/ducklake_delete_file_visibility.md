@@ -21,3 +21,5 @@ This table stores the snapshots at which a delete file becomes valid and stops b
 
 A delete file is valid at a snapshot if it has an add event at or before the snapshot and no delete event at or before the snapshot.
 For a partial delete file, the add event has the earliest deletion snapshot that the file contains.
+
+A branch can add its own delete file for a data file that already has a delete file on an ancestor. The delete file of the ancestor gets no delete event on the branch. A reader of the branch uses the delete file of the branch, which contains the earlier deletions with their snapshot ids. Its add event can therefore be later than its earliest deletion snapshot.

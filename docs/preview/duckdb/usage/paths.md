@@ -35,7 +35,7 @@ For unpartitioned tables, data files use `ducklake-⟨uuid⟩.parquet`{:.languag
 Parquet delete files use the suffix `-delete.parquet`.
 Experimental deletion vectors use Puffin files.
 
-**Partitioned Files.** When writing data to a partitioned table, the files are by default written to directories in the [Hive partitioning style](https://duckdb.org/docs/current/data/partitioning/hive_partitioning#hive-partitioning).
+**Partitioned Files.** When writing data to a partitioned table, the files of an unencrypted DuckLake are by default written to directories in the [Hive partitioning style](https://duckdb.org/docs/current/data/partitioning/hive_partitioning#hive-partitioning).
 Writing data in this manner is not required as the partition values are tracked in the catalog server itself.
 
 This results in the following path structure:

@@ -12,7 +12,7 @@ In this guide, we assume that we want to create a DuckLake at `https://blobs.duc
 
 ## Initializing the DuckLake
 
-We initialize the DataLake using the _remote URL as the data path_ and immediately detach from the DuckLake:
+We initialize the DuckLake using the _remote URL as the data path_ and immediately detach from the DuckLake:
 
 ```sql
 ATTACH 'tpch-sf1.ducklake' AS tpch_sf1_ducklake (

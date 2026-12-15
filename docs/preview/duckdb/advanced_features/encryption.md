@@ -31,4 +31,7 @@ This allows encrypted DuckLake databases to be interacted with in exactly the sa
 The encryption mode is persisted in the catalog, so subsequent attachments can omit `ENCRYPTED`.
 Explicitly requesting an encryption mode that differs from the existing catalog is rejected.
 
-Experimental [Puffin deletion-vector files]({% link docs/preview/duckdb/advanced_features/deletion_vectors.md %}) are written without encryption.
+Encrypted catalogs do not write [Puffin deletion-vector files]({% link docs/preview/duckdb/advanced_features/deletion_vectors.md %}).
+With `write_deletion_vectors` enabled, they still write encrypted Parquet delete files.
+
+[Inlined data]({% link docs/preview/duckdb/advanced_features/data_inlining.md %}) is stored in the metadata catalog and is not encrypted by this mode.

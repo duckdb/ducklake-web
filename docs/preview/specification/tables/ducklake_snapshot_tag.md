@@ -23,4 +23,4 @@ This table defines snapshot tags, which give a name to a snapshot.
 
 The snapshot at which a tag stops being valid is stored in `ducklake_snapshot_tag_visibility`, one of the [row visibility tables]({% link docs/preview/specification/tables/row_visibility_tables.md %}).
 
-A snapshot that is named by a tag is not expired.
+Snapshot expiration keeps a snapshot that is named by a tag, unless the tag's `expires_at` has passed.

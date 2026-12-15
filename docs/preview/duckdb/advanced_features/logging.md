@@ -56,10 +56,6 @@ CALL enable_logging('QueryLog', storage = 'memory');
 ### Example
 
 ```sql
-ATTACH 'ducklake:catalog.db' AS my_ducklake (DATA_PATH 'data/');
-USE my_ducklake;
-CREATE TABLE t1 (a INTEGER, b VARCHAR);
-
 -- Enable query logging
 CALL enable_logging('QueryLog', storage = 'memory');
 

@@ -7,7 +7,7 @@ This table contains column-level statistics for an entire table.
 
 ## Snapshot Validity
 
-These statistics are mutable and describe the latest committed snapshot. A commit that removes data files may recompute the statistics from the surviving data. In particular, the resulting bounds need not contain values visible in older snapshots.
+These statistics are mutable and describe the latest committed snapshot of `main`. A commit that removes data files may recompute the statistics from the surviving data. In particular, the resulting bounds need not contain values visible in older snapshots.
 
 A reader may use these statistics to prune a snapshot only when they were read from a consistent metadata view in which that snapshot was the latest, or when it has retained cached statistics known to be valid for that snapshot. Otherwise, the reader must use statistics valid for the files in its snapshot or scan without table-level statistics.
 
