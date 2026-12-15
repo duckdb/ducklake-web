@@ -11,7 +11,7 @@ Mappings contain the information used to map Parquet fields to column ids when `
 | `table_id`   | `BIGINT`    |     |
 | `type`       | `VARCHAR`   |     |
 
-- `mapping_id` is the numeric identifier of the mapping. `mapping_id` is incremented from `next_file_id` in the `ducklake_snapshot` table.
+- `mapping_id` is the numeric identifier of the mapping. `mapping_id` is incremented from `next_file_id` in the [`ducklake_id_counter` table]({% link docs/preview/specification/tables/ducklake_id_counter.md %}).
 - `table_id` refers to a `table_id` from the [`ducklake_table` table]({% link docs/preview/specification/tables/ducklake_table.md %}).
 - `type` defines what method is used to perform the mapping.
 

@@ -30,15 +30,20 @@
               "slug": "tables",
               "subsubfolderitems": [
                 {"page": "Overview", "url": "overview"},
+                {"page": "branch", "url": "ducklake_branch"},
                 {"page": "column", "url": "ducklake_column"},
+                {"page": "column_id_counter", "url": "ducklake_column_id_counter"},
                 {"page": "column_mapping", "url": "ducklake_column_mapping"},
                 {"page": "column_tag", "url": "ducklake_column_tag"},
                 {"page": "data_file", "url": "ducklake_data_file"},
                 {"page": "delete_file", "url": "ducklake_delete_file"},
+                {"page": "delete_file_visibility", "url": "ducklake_delete_file_visibility"},
                 {"page": "file_column_stats", "url": "ducklake_file_column_stats"},
                 {"page": "file_partition_value", "url": "ducklake_file_partition_value"},
                 {"page": "file_variant_stats", "url": "ducklake_file_variant_stats"},
+                {"page": "file_visibility", "url": "ducklake_file_visibility"},
                 {"page": "files_scheduled_for_deletion", "url": "ducklake_files_scheduled_for_deletion"},
+                {"page": "id_counter", "url": "ducklake_id_counter"},
                 {"page": "inlined_data_tables", "url": "ducklake_inlined_data_tables"},
                 {"page": "macro", "url": "ducklake_macro"},
                 {"page": "macro_impl", "url": "ducklake_macro_impl"},
@@ -47,10 +52,12 @@
                 {"page": "name_mapping", "url": "ducklake_name_mapping"},
                 {"page": "partition_column", "url": "ducklake_partition_column"},
                 {"page": "partition_info", "url": "ducklake_partition_info"},
+                {"page": "Row Visibility Tables", "url": "row_visibility_tables"},
                 {"page": "schema", "url": "ducklake_schema"},
                 {"page": "schema_versions", "url": "ducklake_schema_versions"},
                 {"page": "snapshot", "url": "ducklake_snapshot"},
                 {"page": "snapshot_changes", "url": "ducklake_snapshot_changes"},
+                {"page": "snapshot_tag", "url": "ducklake_snapshot_tag"},
                 {"page": "sort_expression", "url": "ducklake_sort_expression"},
                 {"page": "sort_info", "url": "ducklake_sort_info"},
                 {"page": "table", "url": "ducklake_table"},
@@ -237,8 +244,8 @@
                   "url": "duckdb_to_ducklake"
                 },
                 {
-                  "page": "Upgrading to DuckLake 1.1",
-                  "url": "upgrading_to_ducklake_1_1"
+                  "page": "Upgrading to DuckLake 2.0",
+                  "url": "upgrading_to_ducklake_2_0"
                 }
               ]
             },

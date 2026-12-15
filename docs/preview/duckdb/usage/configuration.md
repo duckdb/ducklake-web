@@ -10,7 +10,7 @@ The `ducklake` extension also allows for some configuration regarding retry mech
 | Name                                       | Description                                                                                               | Default |
 | ------------------------------------------ | --------------------------------------------------------------------------------------------------------- | ------: |
 | `ducklake_default_data_inlining_row_limit` | Default row limit for data inlining across all connections (0 disables inlining)                          |    `10` |
-| `ducklake_default_version`                | Catalog version requested when `DUCKLAKE_VERSION` is not specified on `ATTACH` (`'1.0'` or `'1.1'`)        |  `NULL` |
+| `ducklake_default_version`                 | Version of new catalogs when `DUCKLAKE_VERSION` is not specified on `ATTACH` (`'1.0'`, `'1.1'` or `'2.0-dev1'`) | `NULL` |
 | `ducklake_max_retry_count`                 | The maximum amount of retry attempts for a DuckLake transaction                                           |    `10` |
 | `ducklake_retry_backoff`                   | Backoff factor for exponentially increasing retry wait time                                               |   `1.5` |
 | `ducklake_retry_wait_ms`                   | Time between retries in ms                                                                                |   `100` |
@@ -30,8 +30,9 @@ SET ducklake_target_file_size = '256MB';
 ```
 
 Use `RESET ducklake_target_file_size;` to return to the persisted setting.
-When `ducklake_default_version` is `NULL`, new catalogs use 1.1 and existing 1.0 catalogs keep their version unless migration is requested.
-See [“Upgrading to DuckLake 1.1”]({% link docs/preview/duckdb/migrations/upgrading_to_ducklake_1_1.md %}) for version selection.
+When `ducklake_default_version` is `NULL`, new catalogs use version 2.0.
+Existing catalogs keep their version unless migration is requested.
+See [“Upgrading to DuckLake 2.0”]({% link docs/preview/duckdb/migrations/upgrading_to_ducklake_2_0.md %}) for version selection.
 
 ## DuckLake-Specific Configuration
 

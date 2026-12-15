@@ -63,7 +63,7 @@ The `ducklake_merge_adjacent_files` function supports optional parameters to fil
 - **`newer_than`:** Only consider files from snapshots at or after this timestamp (`TIMESTAMPTZ`).
 - **`older_than`:** Only consider files from snapshots before this timestamp (`TIMESTAMPTZ`).
 
-The time filters compare against each file's `begin_snapshot`.
+The time filters compare against the snapshot in which each file was added.
 For a merged file this is the first snapshot of the files it was merged from, which can be older than any row in that output file.
 
 Example with compacted files limit (applies per table when running across all tables):

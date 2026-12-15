@@ -9,8 +9,6 @@ Delete files contain the positions of rows that are deleted within a data file. 
 | ------------------ | ----------- | ----------- |
 | `delete_file_id`   | `BIGINT`    | Primary key |
 | `table_id`         | `BIGINT`    |             |
-| `begin_snapshot`   | `BIGINT`    |             |
-| `end_snapshot`     | `BIGINT`    |             |
 | `data_file_id`     | `BIGINT`    |             |
 | `path`             | `VARCHAR`   |             |
 | `path_is_relative` | `BOOLEAN`   |             |
@@ -22,10 +20,8 @@ Delete files contain the positions of rows that are deleted within a data file. 
 | `partial_max`      | `BIGINT`    |             |
 | `row_group_count`  | `BIGINT`    |             |
 
-- `delete_file_id` is the numeric identifier of the delete file. It is a primary key. `delete_file_id` is incremented from `next_file_id` in the [`ducklake_snapshot` table]({% link docs/preview/specification/tables/ducklake_snapshot.md %}).
+- `delete_file_id` is the numeric identifier of the delete file. It is a primary key. `delete_file_id` is incremented from `next_file_id` in the [`ducklake_id_counter` table]({% link docs/preview/specification/tables/ducklake_id_counter.md %}).
 - `table_id` refers to a `table_id` from the [`ducklake_table` table]({% link docs/preview/specification/tables/ducklake_table.md %}).
-- `begin_snapshot` refers to a `snapshot_id` from the [`ducklake_snapshot` table]({% link docs/preview/specification/tables/ducklake_snapshot.md %}). The delete file is part of the table *starting with* this snapshot id. For a partial delete file, this is the earliest deletion snapshot it contains.
-- `end_snapshot` refers to a `snapshot_id` from the [`ducklake_snapshot` table]({% link docs/preview/specification/tables/ducklake_snapshot.md %}). The delete file is part of the table *up to but not including* this snapshot id. If `end_snapshot` is `NULL`, the delete file is currently part of the table.
 - `data_file_id` refers to a `data_file_id` from the `ducklake_data_file` table.
 - `path` is the file name of the delete file, e.g., `my_file-deletes.parquet` for a relative path.
 - `path_is_relative` whether the `path` is relative to the [`path`]({% link docs/preview/specification/tables/ducklake_table.md %}) of the table (true) or an absolute path (false).
@@ -37,6 +33,8 @@ Delete files contain the positions of rows that are deleted within a data file. 
 - `partial_max` is the maximum snapshot id stored in a partial deletion file. When multiple deletes target the same data file across different snapshots, the deletion file is rewritten as a partial deletion file that tracks which rows were deleted in which snapshot. This column stores the highest snapshot id present in such a file. It is `NULL` for standard (non-partial) delete files.
 - `row_group_count` is the number of Parquet row groups in the delete file, or `NULL` for Puffin files or when unknown.
 
-DuckLake format version 1.1 supports Puffin files with cumulative deletion vectors for several snapshots. Each vector's `ducklake-snapshot-id` property identifies its snapshot. Readers select the vector with the greatest snapshot id that does not exceed the requested snapshot. A file for a single deletion snapshot can contain a bare `deletion-vector-v1` blob, whose snapshot is given by `begin_snapshot`.
+The snapshots at which a delete file becomes part of the table and stops being part of it are stored as events in the [`ducklake_delete_file_visibility` table]({% link docs/preview/specification/tables/ducklake_delete_file_visibility.md %}).
+
+DuckLake format version 1.1 supports Puffin files with cumulative deletion vectors for several snapshots. Each vector's `ducklake-snapshot-id` property identifies its snapshot. Readers select the vector with the greatest snapshot id that does not exceed the requested snapshot. A file for a single deletion snapshot can contain a bare `deletion-vector-v1` blob, whose snapshot is given by the file's add event.
 
 A replacement delete file preserves earlier deletions and their snapshot information. The old row is removed from `ducklake_delete_file`, and its file is added to [`ducklake_files_scheduled_for_deletion`]({% link docs/preview/specification/tables/ducklake_files_scheduled_for_deletion.md %}).

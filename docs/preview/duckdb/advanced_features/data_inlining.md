@@ -74,19 +74,18 @@ When insertion inlining is enabled, small inserts are stored directly in the met
 ducklake_inlined_data_⟨table_id⟩_⟨schema_version⟩ (
     _ducklake_row_id         BIGINT,
     _ducklake_begin_snapshot BIGINT,
-    _ducklake_end_snapshot   BIGINT,
     -- one column per table column, matching the table schema
-    ...
+    ...,
+    _ducklake_branch_id      BIGINT
 )
 ```
 
-In DuckLake format version 1.0, these columns are named `row_id`, `begin_snapshot`, and `end_snapshot`.
-
-`_ducklake_begin_snapshot` is the snapshot in which the row was inserted. `_ducklake_end_snapshot` is the snapshot in which the row was deleted, or `NULL` if the row is still live. Deletions of committed inlined rows are recorded by setting `_ducklake_end_snapshot` rather than creating a separate inlined deletion entry.
+`_ducklake_begin_snapshot` is the snapshot in which the row was inserted. `_ducklake_branch_id` is the branch of that snapshot. Deletions of committed inlined rows are recorded in the [`ducklake_inlined_data_visibility` table]({% link docs/preview/specification/tables/row_visibility_tables.md %}#ducklake_inlined_data_visibility) rather than creating a separate inlined deletion entry.
+In DuckLake format versions 1.0 and 1.1, the inlined data table has an end snapshot column instead.
 Inlined data tables are associated with table schema versions, so rows written before and after a column is added or dropped can use different inlined tables.
 
-In DuckLake format version 1.1, the `_ducklake_` prefix is reserved for internal column names, even when inlining is disabled.
-User columns named `row_id`, `begin_snapshot`, and `end_snapshot` can be inlined with DuckLake format version 1.1.
+Starting with DuckLake format version 1.1, the `_ducklake_` prefix is reserved for internal column names, even when inlining is disabled.
+User columns named `row_id`, `begin_snapshot`, and `end_snapshot` can then be inlined.
 
 For example, when inserting a low number of rows, data is automatically inlined:
 
@@ -144,13 +143,14 @@ When deletion inlining is enabled, deletes affecting at most `DATA_INLINING_ROW_
 ducklake_inlined_delete_⟨table_id⟩ (
     file_id        BIGINT,
     row_id         BIGINT,
-    begin_snapshot BIGINT
+    begin_snapshot BIGINT,
+    branch_id      BIGINT
 )
 ```
 
-`file_id` is the ID of the Parquet data file containing the deleted row, `row_id` is the position of the deleted row within that file, and `begin_snapshot` is the snapshot in which the deletion occurred.
+`file_id` is the ID of the Parquet data file containing the deleted row, `row_id` is the position of the deleted row within that file, `begin_snapshot` is the snapshot in which the deletion occurred, and `branch_id` is the branch of that snapshot.
 
-> Deletion inlining only applies to rows in existing Parquet data files. Deletes that target committed inlined insert rows are handled by setting `_ducklake_end_snapshot` on the inlined insert row and do not create an inlined deletion entry.
+> Deletion inlining only applies to rows in existing Parquet data files. Deletes that target committed inlined insert rows are recorded in the `ducklake_inlined_data_visibility` table and do not create an inlined deletion entry.
 
 For example, with deletion inlining enabled, a small delete produces no new Parquet delete file:
 

@@ -14,12 +14,15 @@ DuckLake specifies _tables_ and _update transactions_ to modify them. DuckLake i
 
 ### Get Current Snapshot
 
-Before anything else we need to find a snapshot id to be queried. There can be many snapshots in the [`ducklake_snapshot` table]({% link docs/preview/specification/tables/ducklake_snapshot.md %}). A snapshot id is a continuously increasing number that identifies a snapshot. In most cases, you would query the most recent one like so:
+Before anything else we need to find a snapshot id to be queried. There can be many snapshots in the [`ducklake_snapshot` table]({% link docs/preview/specification/tables/ducklake_snapshot.md %}). A snapshot id is a continuously increasing number that identifies a snapshot within its branch. In most cases, you would query the most recent one like so:
 
 ```sql
 SELECT max(snapshot_id)
-FROM ducklake_snapshot;
+FROM ducklake_snapshot
+WHERE branch_id = 0;
 ```
+
+The queries on this page read and write the `main` branch, which has `branch_id` `0`. To read another branch, also include the rows of its ancestors as described for the [`ducklake_branch` table]({% link docs/preview/specification/tables/ducklake_branch.md %}).
 
 ### List Schemas
 
@@ -29,15 +32,27 @@ Here's how we get the schema rows for a given snapshot:
 
 ```sql
 SELECT schema_id, schema_name, parent_schema_id
-FROM ducklake_schema
+FROM ducklake_schema AS s
 WHERE
-    ⟨snapshot_id⟩ >= begin_snapshot AND
-    (⟨snapshot_id⟩ < end_snapshot OR end_snapshot IS NULL);
+    s.branch_id = 0 AND
+    ⟨snapshot_id⟩ >= s.begin_snapshot AND
+    NOT EXISTS (
+        SELECT 1
+        FROM ducklake_schema_visibility AS vis
+        WHERE
+            vis.schema_id = s.schema_id AND
+            vis.row_branch_id = s.branch_id AND
+            vis.row_snapshot = s.begin_snapshot AND
+            vis.branch_id = 0 AND
+            ⟨snapshot_id⟩ >= vis.end_snapshot
+    );
 ```
 
 where
 
 - `⟨snapshot_id⟩`{:.language-sql .highlight} is a `BIGINT` referring to the `snapshot_id` column in the [`ducklake_snapshot` table]({% link docs/preview/specification/tables/ducklake_snapshot.md %}).
+
+A row is visible from its `begin_snapshot` until the `end_snapshot` stored in its [row visibility table]({% link docs/preview/specification/tables/row_visibility_tables.md %}). A row without an entry there is still valid.
 
 `parent_schema_id` identifies a nested schema's parent.
 We follow the parent chain to construct its full name.
@@ -49,11 +64,21 @@ We can list the tables available in a schema for a specific snapshot using the [
 
 ```sql
 SELECT table_id, table_name
-FROM ducklake_table
+FROM ducklake_table AS t
 WHERE
-    schema_id = ⟨schema_id⟩ AND
-    ⟨snapshot_id⟩ >= begin_snapshot AND
-    (⟨snapshot_id⟩ < end_snapshot OR end_snapshot IS NULL);
+    t.schema_id = ⟨schema_id⟩ AND
+    t.branch_id = 0 AND
+    ⟨snapshot_id⟩ >= t.begin_snapshot AND
+    NOT EXISTS (
+        SELECT 1
+        FROM ducklake_table_visibility AS vis
+        WHERE
+            vis.table_id = t.table_id AND
+            vis.row_branch_id = t.branch_id AND
+            vis.row_snapshot = t.begin_snapshot AND
+            vis.branch_id = 0 AND
+            ⟨snapshot_id⟩ >= vis.end_snapshot
+    );
 ```
 
 where
@@ -67,12 +92,23 @@ For each given table, we can list the available top-level columns using the [`du
 
 ```sql
 SELECT column_id, column_name, column_type
-FROM ducklake_column
+FROM ducklake_column AS c
 WHERE
-    table_id = ⟨table_id⟩ AND
-    parent_column IS NULL AND
-    ⟨snapshot_id⟩ >= begin_snapshot AND
-    (⟨snapshot_id⟩ < end_snapshot OR end_snapshot IS NULL)
+    c.table_id = ⟨table_id⟩ AND
+    c.parent_column IS NULL AND
+    c.branch_id = 0 AND
+    ⟨snapshot_id⟩ >= c.begin_snapshot AND
+    NOT EXISTS (
+        SELECT 1
+        FROM ducklake_column_visibility AS vis
+        WHERE
+            vis.table_id = c.table_id AND
+            vis.column_id = c.column_id AND
+            vis.row_branch_id = c.branch_id AND
+            vis.row_snapshot = c.begin_snapshot AND
+            vis.branch_id = 0 AND
+            ⟨snapshot_id⟩ >= vis.end_snapshot
+    )
 ORDER BY column_order;
 ```
 
@@ -99,18 +135,34 @@ SELECT data.path AS data_file_path, del.path AS delete_file_path,
     del.format AS delete_file_format,
     del.partial_max AS delete_partial_max
 FROM ducklake_data_file AS data
+JOIN ducklake_file_visibility AS added
+    ON added.data_file_id = data.data_file_id
+    AND added.branch_id = 0
+    AND NOT added.is_delete
+LEFT JOIN ducklake_file_visibility AS ended
+    ON ended.data_file_id = data.data_file_id
+    AND ended.branch_id = 0
+    AND ended.is_delete
 LEFT JOIN (
-    SELECT *
-    FROM ducklake_delete_file
+    SELECT del_file.*
+    FROM ducklake_delete_file AS del_file
+    JOIN ducklake_delete_file_visibility AS del_added
+        ON del_added.delete_file_id = del_file.delete_file_id
+        AND del_added.branch_id = 0
+        AND NOT del_added.is_delete
+    LEFT JOIN ducklake_delete_file_visibility AS del_ended
+        ON del_ended.delete_file_id = del_file.delete_file_id
+        AND del_ended.branch_id = 0
+        AND del_ended.is_delete
     WHERE
-        ⟨snapshot_id⟩ >= begin_snapshot AND
-        (⟨snapshot_id⟩ < end_snapshot OR end_snapshot IS NULL)
+        ⟨snapshot_id⟩ >= del_added.snapshot_id AND
+        (⟨snapshot_id⟩ < del_ended.snapshot_id OR del_ended.snapshot_id IS NULL)
     ) AS del
-USING (data_file_id)
+    ON del.data_file_id = data.data_file_id
 WHERE
     data.table_id = ⟨table_id⟩ AND
-    ⟨snapshot_id⟩ >= data.begin_snapshot AND
-    (⟨snapshot_id⟩ < data.end_snapshot OR data.end_snapshot IS NULL)
+    ⟨snapshot_id⟩ >= added.snapshot_id AND
+    (⟨snapshot_id⟩ < ended.snapshot_id OR ended.snapshot_id IS NULL)
 ORDER BY file_order;
 ```
 
@@ -118,6 +170,8 @@ where
 
 - `⟨table_id⟩`{:.language-sql .highlight} is a `BIGINT` referring to the `table_id` column in the [`ducklake_table` table]({% link docs/preview/specification/tables/ducklake_table.md %}).
 - `⟨snapshot_id⟩`{:.language-sql .highlight} is a `BIGINT` referring to the `snapshot_id` column in the [`ducklake_snapshot` table]({% link docs/preview/specification/tables/ducklake_snapshot.md %}).
+
+A file is part of the table from its add event until its delete event in the [`ducklake_file_visibility` table]({% link docs/preview/specification/tables/ducklake_file_visibility.md %}). The [`ducklake_delete_file_visibility` table]({% link docs/preview/specification/tables/ducklake_delete_file_visibility.md %}) stores the same events for delete files.
 
 Now we have a list of files. In order to reconstruct actual table rows, we need to read the rows from the `data_file_path` files and remove the rows labeled as deleted in the `delete_file_path`.
 If `data_partial_max` exceeds the requested snapshot, we filter rows by their `_ducklake_internal_snapshot_id`.
@@ -144,14 +198,25 @@ FROM ducklake_inlined_data_tables
 WHERE table_id = ⟨table_id⟩;
 ```
 
-To read visible rows from one of these tables in a DuckLake 1.1 catalog:
+To read visible rows from one of these tables:
 
 ```sql
 SELECT _ducklake_row_id, ⟨column_list⟩
-FROM ⟨inlined_table_name⟩
+FROM ⟨inlined_table_name⟩ AS inlined
 WHERE
-    ⟨snapshot_id⟩ >= _ducklake_begin_snapshot AND
-    (⟨snapshot_id⟩ < _ducklake_end_snapshot OR _ducklake_end_snapshot IS NULL);
+    inlined._ducklake_branch_id = 0 AND
+    ⟨snapshot_id⟩ >= inlined._ducklake_begin_snapshot AND
+    NOT EXISTS (
+        SELECT 1
+        FROM ducklake_inlined_data_visibility AS vis
+        WHERE
+            vis.table_id = ⟨table_id⟩ AND
+            vis.row_id = inlined._ducklake_row_id AND
+            vis.row_branch_id = inlined._ducklake_branch_id AND
+            vis.row_snapshot = inlined._ducklake_begin_snapshot AND
+            vis.branch_id = 0 AND
+            ⟨snapshot_id⟩ >= vis.end_snapshot
+    );
 ```
 
 We use the registered `schema_version` to interpret the stored columns and their [type encodings]({% link docs/preview/specification/data_types.md %}#type-encoding-for-data-inlining).
@@ -161,11 +226,12 @@ If `ducklake_inlined_delete_⟨table_id⟩`{:.language-sql .highlight} exists, w
 ```sql
 SELECT file_id, row_id
 FROM ducklake_inlined_delete_⟨table_id⟩
-WHERE ⟨snapshot_id⟩ >= begin_snapshot;
+WHERE
+    branch_id = 0 AND
+    ⟨snapshot_id⟩ >= begin_snapshot;
 ```
 
 Here `row_id` is a position within the Parquet file identified by `file_id`.
-These column names are unchanged in 1.1.
 
 ### `SELECT` with File Pruning
 
@@ -178,14 +244,22 @@ We can get a list of all files that are part of a given table like described abo
 ```sql
 SELECT data.data_file_id
 FROM ducklake_data_file AS data
+JOIN ducklake_file_visibility AS added
+    ON added.data_file_id = data.data_file_id
+    AND added.branch_id = 0
+    AND NOT added.is_delete
+LEFT JOIN ducklake_file_visibility AS ended
+    ON ended.data_file_id = data.data_file_id
+    AND ended.branch_id = 0
+    AND ended.is_delete
 LEFT JOIN ducklake_file_column_stats AS stats
     ON data.data_file_id = stats.data_file_id
     AND data.table_id = stats.table_id
     AND stats.column_id = ⟨column_id⟩
 WHERE
     data.table_id = ⟨table_id⟩ AND
-    ⟨snapshot_id⟩ >= data.begin_snapshot AND
-    (⟨snapshot_id⟩ < data.end_snapshot OR data.end_snapshot IS NULL) AND
+    ⟨snapshot_id⟩ >= added.snapshot_id AND
+    (⟨snapshot_id⟩ < ended.snapshot_id OR ended.snapshot_id IS NULL) AND
     (⟨scalar⟩ >= CAST(stats.min_value AS ⟨sql_type⟩) OR stats.min_value IS NULL) AND
     (⟨scalar⟩ <= CAST(stats.max_value AS ⟨sql_type⟩) OR stats.max_value IS NULL);
 ```
@@ -210,8 +284,9 @@ Missing bounds cannot exclude a file.
 
 Any changes to data stored in DuckLake require the creation of a new snapshot. We need to:
 
-- create a new snapshot in [`ducklake_snapshot`]({% link docs/preview/specification/tables/ducklake_snapshot.md %}) and
-- log the changes a snapshot made in [`ducklake_snapshot_changes`]({% link docs/preview/specification/tables/ducklake_snapshot_changes.md %})
+- create a new snapshot in [`ducklake_snapshot`]({% link docs/preview/specification/tables/ducklake_snapshot.md %}),
+- log the changes a snapshot made in [`ducklake_snapshot_changes`]({% link docs/preview/specification/tables/ducklake_snapshot_changes.md %}) and
+- store the next unused ids in [`ducklake_id_counter`]({% link docs/preview/specification/tables/ducklake_id_counter.md %})
 
 ```sql
 INSERT INTO ducklake_snapshot (
@@ -219,14 +294,16 @@ INSERT INTO ducklake_snapshot (
     snapshot_time,
     schema_version,
     next_catalog_id,
-    next_file_id
+    next_file_id,
+    branch_id
 )
 VALUES (
     ⟨snapshot_id⟩,
     now(),
     ⟨schema_version⟩,
     ⟨next_catalog_id⟩,
-    ⟨next_file_id⟩
+    ⟨next_file_id⟩,
+    0
 );
 
 INSERT INTO ducklake_snapshot_changes (
@@ -234,22 +311,29 @@ INSERT INTO ducklake_snapshot_changes (
     changes_made,
     author,
     commit_message,
-    commit_extra_info
+    commit_extra_info,
+    branch_id
 )
 VALUES (
     ⟨snapshot_id⟩,
     ⟨changes⟩,
     ⟨author⟩,
     ⟨commit_message⟩,
-    ⟨commit_extra_info⟩
+    ⟨commit_extra_info⟩,
+    0
 );
+
+UPDATE ducklake_id_counter
+SET
+    next_catalog_id = ⟨next_catalog_id⟩,
+    next_file_id = ⟨next_file_id⟩;
 ```
 
 where
 
-- `⟨snapshot_id⟩`{:.language-sql .highlight} is the new snapshot identifier. This should be `max(snapshot_id) + 1`.
+- `⟨snapshot_id⟩`{:.language-sql .highlight} is the new snapshot identifier. This should be `max(snapshot_id) + 1` of the branch.
 - `⟨schema_version⟩`{:.language-sql .highlight} is the schema version for the new snapshot. If any schema changes are made, this needs to be incremented. Otherwise the previous snapshot's `schema_version` can be re-used.
-- `⟨next_catalog_id⟩`{:.language-sql .highlight} gives the next unused identifier for tables, schemas, views, macros, partitioning specifications, or sort configurations. This only has to be incremented if new catalog entries are created.
+- `⟨next_catalog_id⟩`{:.language-sql .highlight} gives the next unused identifier for tables, schemas, views, macros, partitioning specifications, or sort configurations. Read it from the `ducklake_id_counter` table. This only has to be incremented if new catalog entries are created.
 - `⟨next_file_id⟩`{:.language-sql .highlight} is the same but for data files, delete files, and column mappings.
 - `⟨changes⟩`{:.language-sql .highlight} contains a list of changes performed by the snapshot. See the list of possible values in the [`ducklake_snapshot_changes` table's documentation]({% link docs/preview/specification/tables/ducklake_snapshot_changes.md %}).
 - `⟨author⟩`{:.language-sql .highlight} contains information about the author of the commit (optional).
@@ -265,27 +349,27 @@ INSERT INTO ducklake_schema (
     schema_id,
     schema_uuid,
     begin_snapshot,
-    end_snapshot,
     schema_name,
     path,
     path_is_relative,
-    parent_schema_id
+    parent_schema_id,
+    branch_id
 )
 VALUES (
     ⟨schema_id⟩,
     uuid(),
     ⟨snapshot_id⟩,
-    NULL,
     ⟨schema_name⟩,
     ⟨schema_path⟩,
     true,
-    ⟨parent_schema_id⟩
+    ⟨parent_schema_id⟩,
+    0
 );
 ```
 
 where
 
-- `⟨schema_id⟩`{:.language-sql .highlight} is the new schema identifier. Use `next_catalog_id` from the previous snapshot, then increment it.
+- `⟨schema_id⟩`{:.language-sql .highlight} is the new schema identifier. Use `next_catalog_id` from the `ducklake_id_counter` table, then increment it.
 - `⟨snapshot_id⟩`{:.language-sql .highlight} is the snapshot identifier of the new snapshot as described above.
 - `⟨schema_name⟩`{:.language-sql .highlight} is the name of the new schema.
 - `⟨schema_path⟩`{:.language-sql .highlight} is the schema's path relative to the catalog's `data_path`, ending with `/`, e.g., `my_schema/`.
@@ -300,21 +384,21 @@ INSERT INTO ducklake_table (
     table_id,
     table_uuid,
     begin_snapshot,
-    end_snapshot,
     schema_id,
     table_name,
     path,
-    path_is_relative
+    path_is_relative,
+    branch_id
 )
 VALUES (
     ⟨table_id⟩,
     uuid(),
     ⟨snapshot_id⟩,
-    NULL,
     ⟨schema_id⟩,
     ⟨table_name⟩,
     ⟨table_path⟩,
-    true
+    true,
+    0
 );
 ```
 
@@ -333,22 +417,22 @@ For each column to be added, we run the following query:
 INSERT INTO ducklake_column (
     column_id,
     begin_snapshot,
-    end_snapshot,
     table_id,
     column_order,
     column_name,
     column_type,
-    nulls_allowed
+    nulls_allowed,
+    branch_id
 )
 VALUES (
     ⟨column_id⟩,
     ⟨snapshot_id⟩,
-    NULL,
     ⟨table_id⟩,
     ⟨column_order⟩,
     ⟨column_name⟩,
     ⟨column_type⟩,
-    ⟨nulls_allowed⟩
+    ⟨nulls_allowed⟩,
+    0
 );
 ```
 
@@ -365,35 +449,74 @@ where
 > We skipped some complexity in this example around default values and nested types and just left those fields as `NULL`.
 > See the table schema definition for additional details.
 
-### `DROP TABLE`
-
-Dropping a table in DuckLake requires an update to the `end_snapshot` field in all versioned metadata entries corresponding to the dropped table ID.
+We also store the next unused column identifier of the table in the [`ducklake_column_id_counter` table]({% link docs/preview/specification/tables/ducklake_column_id_counter.md %}):
 
 ```sql
-UPDATE ducklake_table
-SET end_snapshot = ⟨snapshot_id⟩ WHERE table_id = ⟨table_id⟩ AND end_snapshot IS NULL;
-
-UPDATE ducklake_partition_info
-SET end_snapshot = ⟨snapshot_id⟩ WHERE table_id = ⟨table_id⟩ AND end_snapshot IS NULL;
-
-UPDATE ducklake_sort_info
-SET end_snapshot = ⟨snapshot_id⟩ WHERE table_id = ⟨table_id⟩ AND end_snapshot IS NULL;
-
-UPDATE ducklake_column
-SET end_snapshot = ⟨snapshot_id⟩ WHERE table_id = ⟨table_id⟩ AND end_snapshot IS NULL;
-
-UPDATE ducklake_column_tag
-SET end_snapshot = ⟨snapshot_id⟩ WHERE table_id = ⟨table_id⟩ AND end_snapshot IS NULL;
-
-UPDATE ducklake_data_file
-SET end_snapshot = ⟨snapshot_id⟩ WHERE table_id = ⟨table_id⟩ AND end_snapshot IS NULL;
-
-UPDATE ducklake_delete_file
-SET end_snapshot = ⟨snapshot_id⟩ WHERE table_id = ⟨table_id⟩ AND end_snapshot IS NULL;
-
-UPDATE ducklake_tag
-SET end_snapshot = ⟨snapshot_id⟩ WHERE object_id  = ⟨table_id⟩ AND end_snapshot IS NULL;
+INSERT INTO ducklake_column_id_counter (table_id, next_column_id)
+VALUES (⟨table_id⟩, ⟨next_column_id⟩);
 ```
+
+where
+
+- `⟨table_id⟩`{:.language-sql .highlight} is the identifier of the new table.
+- `⟨next_column_id⟩`{:.language-sql .highlight} is one above the highest `column_id` of the new table.
+
+### `DROP TABLE`
+
+Dropping a table in DuckLake requires ending all versioned metadata entries corresponding to the dropped table ID.
+For the rows of the [`ducklake_table` table]({% link docs/preview/specification/tables/ducklake_table.md %}), we insert the end into their [row visibility table]({% link docs/preview/specification/tables/row_visibility_tables.md %}):
+
+```sql
+INSERT INTO ducklake_table_visibility (
+    branch_id,
+    table_id,
+    row_branch_id,
+    row_snapshot,
+    end_snapshot
+)
+SELECT 0, t.table_id, t.branch_id, t.begin_snapshot, ⟨snapshot_id⟩
+FROM ducklake_table AS t
+WHERE
+    t.table_id = ⟨table_id⟩ AND
+    NOT EXISTS (
+        SELECT 1
+        FROM ducklake_table_visibility AS vis
+        WHERE
+            vis.table_id = t.table_id AND
+            vis.row_branch_id = t.branch_id AND
+            vis.row_snapshot = t.begin_snapshot
+    );
+```
+
+We run the same statement for the rows of the table in `ducklake_column`, `ducklake_partition_info`, `ducklake_sort_info`, `ducklake_column_tag`, and `ducklake_tag`, using their visibility tables and key columns. In `ducklake_tag`, the table is identified by `object_id`.
+
+For the data files of the table, we insert a delete event into the [`ducklake_file_visibility` table]({% link docs/preview/specification/tables/ducklake_file_visibility.md %}):
+
+```sql
+INSERT INTO ducklake_file_visibility (
+    branch_id,
+    table_id,
+    data_file_id,
+    snapshot_id,
+    is_delete
+)
+SELECT 0, added.table_id, added.data_file_id, ⟨snapshot_id⟩, true
+FROM ducklake_file_visibility AS added
+WHERE
+    added.table_id = ⟨table_id⟩ AND
+    added.branch_id = 0 AND
+    NOT added.is_delete AND
+    NOT EXISTS (
+        SELECT 1
+        FROM ducklake_file_visibility AS ended
+        WHERE
+            ended.data_file_id = added.data_file_id AND
+            ended.branch_id = 0 AND
+            ended.is_delete
+    );
+```
+
+We run the same statement for the delete files of the table, using the [`ducklake_delete_file_visibility` table]({% link docs/preview/specification/tables/ducklake_delete_file_visibility.md %}) and `delete_file_id`.
 
 where
 
@@ -402,15 +525,19 @@ where
 
 ### `DROP SCHEMA`
 
-Dropping a schema in DuckLake requires updating the `end_snapshot` in the `ducklake_schema` table.
+Dropping a schema in DuckLake requires inserting its end into the `ducklake_schema_visibility` table.
 
 ```sql
-UPDATE ducklake_schema
-SET
-    end_snapshot = ⟨snapshot_id⟩
-WHERE
-    schema_id = ⟨schema_id⟩ AND
-    end_snapshot IS NULL;
+INSERT INTO ducklake_schema_visibility (
+    branch_id,
+    schema_id,
+    row_branch_id,
+    row_snapshot,
+    end_snapshot
+)
+SELECT 0, schema_id, branch_id, begin_snapshot, ⟨snapshot_id⟩
+FROM ducklake_schema
+WHERE schema_id = ⟨schema_id⟩;
 ```
 
 where
@@ -431,8 +558,6 @@ Let's assume the file has already been written.
 INSERT INTO ducklake_data_file (
     data_file_id,
     table_id,
-    begin_snapshot,
-    end_snapshot,
     path,
     path_is_relative,
     file_format,
@@ -445,8 +570,6 @@ INSERT INTO ducklake_data_file (
 VALUES (
     ⟨data_file_id⟩,
     ⟨table_id⟩,
-    ⟨snapshot_id⟩,
-    NULL,
     ⟨path⟩,
     true,
     'parquet',
@@ -456,11 +579,26 @@ VALUES (
     ⟨row_id_start⟩,
     ⟨row_group_count⟩
 );
+
+INSERT INTO ducklake_file_visibility (
+    branch_id,
+    table_id,
+    data_file_id,
+    snapshot_id,
+    is_delete
+)
+VALUES (
+    0,
+    ⟨table_id⟩,
+    ⟨data_file_id⟩,
+    ⟨snapshot_id⟩,
+    false
+);
 ```
 
 where
 
-- `⟨data_file_id⟩`{:.language-sql .highlight} is the new data file identifier. This ID must be unique *within the catalog* over its entire life time.
+- `⟨data_file_id⟩`{:.language-sql .highlight} is the new data file identifier. Use `next_file_id` from the `ducklake_id_counter` table, then increment it.
 - `⟨table_id⟩`{:.language-sql .highlight} is a `BIGINT` referring to the `table_id` column in the [`ducklake_table` table]({% link docs/preview/specification/tables/ducklake_table.md %}).
 - `⟨snapshot_id⟩`{:.language-sql .highlight} is the snapshot identifier of the new snapshot as described above.
 - `⟨path⟩`{:.language-sql .highlight} is the file name relative to the table's data path.
@@ -560,8 +698,6 @@ This example creates the first delete file for a data file.
 INSERT INTO ducklake_delete_file (
     delete_file_id,
     table_id,
-    begin_snapshot,
-    end_snapshot,
     data_file_id,
     path,
     path_is_relative,
@@ -574,8 +710,6 @@ INSERT INTO ducklake_delete_file (
 VALUES (
     ⟨delete_file_id⟩,
     ⟨table_id⟩,
-    ⟨snapshot_id⟩,
-    NULL,
     ⟨data_file_id⟩,
     ⟨path⟩,
     true,
@@ -585,11 +719,26 @@ VALUES (
     ⟨footer_size⟩,
     ⟨row_group_count⟩
 );
+
+INSERT INTO ducklake_delete_file_visibility (
+    branch_id,
+    table_id,
+    delete_file_id,
+    snapshot_id,
+    is_delete
+)
+VALUES (
+    0,
+    ⟨table_id⟩,
+    ⟨delete_file_id⟩,
+    ⟨snapshot_id⟩,
+    false
+);
 ```
 
 where
 
-- `⟨delete_file_id⟩`{:.language-sql .highlight} is the identifier for the new delete file.
+- `⟨delete_file_id⟩`{:.language-sql .highlight} is the identifier for the new delete file. Use `next_file_id` from the `ducklake_id_counter` table, then increment it.
 - `⟨table_id⟩`{:.language-sql .highlight} is a `BIGINT` referring to the `table_id` column in the [`ducklake_table` table]({% link docs/preview/specification/tables/ducklake_table.md %}).
 - `⟨snapshot_id⟩`{:.language-sql .highlight} is the snapshot identifier of the new snapshot as described above.
 - `⟨data_file_id⟩`{:.language-sql .highlight} is the identifier of the data file from which the rows are to be deleted.

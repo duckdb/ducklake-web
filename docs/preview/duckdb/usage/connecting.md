@@ -85,14 +85,15 @@ ATTACH 'ducklake:⟨duckdb_database.ducklake⟩' (DATA_PATH '⟨other_data_path/
 
 > If `OVERRIDE_DATA_PATH` is used, data under the original `DATA_PATH` will not be able to be queried in the current connection. This behavior may be changed in the future to allow to query data in a catalog regardless of the current write `DATA_PATH`.
 
-New catalogs use version 1.1 by default. Existing 1.0 catalogs remain at 1.0 unless migration is requested:
+New catalogs use version 2.0 by default. Existing 1.0 and 1.1 catalogs keep their version unless migration is requested:
 
 ```sql
 ATTACH 'ducklake:my_ducklake.ducklake' AS my_ducklake (AUTOMATIC_MIGRATION true);
 ```
 
-Use `DUCKLAKE_VERSION '1.0'` to create a catalog at version 1.0.
-See [“Upgrading to DuckLake 1.1”]({% link docs/preview/duckdb/migrations/upgrading_to_ducklake_1_1.md %}) for details.
+The migration requires that inlined data is flushed first.
+Use `DUCKLAKE_VERSION '1.1'` to create a catalog at version 1.1.
+See [“Upgrading to DuckLake 2.0”]({% link docs/preview/duckdb/migrations/upgrading_to_ducklake_2_0.md %}) for details.
 
 ## Parameters
 
@@ -103,14 +104,14 @@ The following parameters are supported for `ATTACH`:
 | `CREATE_IF_NOT_EXISTS`                             | Creates a new DuckLake if the specified one does not already exist                                                      | `true` (`false` with `READ_ONLY`)                                                                                 |
 | `DATA_INLINING_ROW_LIMIT`                          | The number of rows for which [data inlining]({% link docs/preview/duckdb/advanced_features/data_inlining.md %}) is used  | `ducklake_default_data_inlining_row_limit` (`10`)                                                                                     |
 | `DATA_PATH`                                        | The storage location of the data files                                                                                  | `⟨metadata_file⟩.files`{:.language-sql .highlight} for DuckDB files, required otherwise |
-| `DUCKLAKE_VERSION`                                 | Requested catalog version: `'1.0'` or `'1.1'` (migration also requires `AUTOMATIC_MIGRATION`)                            | `ducklake_default_version`                                                             |
+| `DUCKLAKE_VERSION`                                 | Requested catalog version: `'1.0'`, `'1.1'` or `'2.0-dev1'` (migration also requires `AUTOMATIC_MIGRATION`)              | `ducklake_default_version` for new catalogs                                            |
 | `ENCRYPTED`                                        | Whether or not data is stored encrypted                                                                                 | `false`                                                                                 |
 | `META_⟨PARAMETER_NAME⟩`{:.language-sql .highlight} | Pass `⟨PARAMETER_NAME⟩`{:.language-sql .highlight} to the catalog server                                                |                                                                                         |
 | `METADATA_CATALOG`                                 | The name of the attached catalog database                                                                               | `__ducklake_metadata_⟨ducklake_name⟩`{:.language-sql .highlight}                        |
 | `METADATA_PARAMETERS`                              | Map of parameters to pass to the catalog server                                                                         | `{}`                                                                                    |
 | `METADATA_PATH`                                    | The connection string for connecting to the metadata catalog                                                            |                                                                                         |
 | `METADATA_SCHEMA`                                  | The schema in the catalog server in which to store the DuckLake tables                                                  | Backend default (`main` for DuckDB/SQLite, usually `public` for PostgreSQL)                                                                                  |
-| `AUTOMATIC_MIGRATION`                              | Migrates to the requested catalog version, or to 1.1 if no version is requested                                        | `false`                                                                                 |
+| `AUTOMATIC_MIGRATION`                              | Migrates to the requested catalog version, or to 2.0 if no version is requested                                        | `false`                                                                                 |
 | `OVERRIDE_DATA_PATH`                               | If the path provided in `data_path` differs from the stored path and this option is set to true, the path is overridden | `false`                                                                                  |
 | `SNAPSHOT_TIME`                                    | If provided, connect to DuckLake at a snapshot at a specified point in time                                             |                                                                                         |
 | `SNAPSHOT_VERSION`                                 | If provided, connect to DuckLake at a specified snapshot id                                                             |                                                                                         |
@@ -134,7 +135,7 @@ Secrets support the following parameters. Other options, such as `READ_ONLY` and
 | Name                  | Description                                          | Default |
 | --------------------- | ---------------------------------------------------- | ------- |
 | `DATA_PATH`           | The storage location of the data files               |         |
-| `DUCKLAKE_VERSION`    | Requested catalog version, `'1.0'` or `'1.1'`         |         |
+| `DUCKLAKE_VERSION`    | Requested catalog version, `'1.0'`, `'1.1'` or `'2.0-dev1'` |   |
 | `ENCRYPTED`           | Whether or not data is stored encrypted              |         |
 | `METADATA_CATALOG`    | Name of the attached metadata database               |         |
 | `METADATA_SCHEMA`     | Schema containing the metadata tables                |         |

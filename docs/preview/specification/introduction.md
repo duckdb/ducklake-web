@@ -3,7 +3,7 @@ layout: docu
 title: Introduction
 ---
 
-This page contains the specification for the DuckLake format, version 1.1.
+This page contains the specification for the DuckLake format, version 2.0.
 
 ## Building Blocks
 
@@ -25,11 +25,13 @@ If you are reading this specification for the first time,
 we recommend starting with the [“Queries” page]({% link docs/preview/specification/queries.md %}),
 which introduces the queries used by DuckLake.
 
-In DuckDB, attaching a 1.0 catalog with `AUTOMATIC_MIGRATION TRUE` migrates it to 1.1.
-Without this option, the catalog remains at 1.0.
-The migration adds the 1.1 catalog columns and the `ducklake_view_column_tag` table, and renames the system columns in registered [inlined data tables]({% link docs/preview/specification/tables/ducklake_inlined_data_tables.md %}).
-It also repairs existing metadata: it adds missing `ducklake_schema_versions` rows for inlined data tables, restores the defaults of renamed struct fields, and clears column bounds that older versions may have stored with the wrong type.
-The added columns are `NULL` for existing rows.
+In DuckDB, attaching a 1.0 or 1.1 catalog with `AUTOMATIC_MIGRATION TRUE` migrates it to 2.0.
+Without this option, the catalog keeps its version.
+The migration moves the `end_snapshot` values of the catalog rows to the [row visibility tables]({% link docs/preview/specification/tables/row_visibility_tables.md %}).
+It moves the `begin_snapshot` and `end_snapshot` values of data files and delete files to the [`ducklake_file_visibility`]({% link docs/preview/specification/tables/ducklake_file_visibility.md %}) and [`ducklake_delete_file_visibility`]({% link docs/preview/specification/tables/ducklake_delete_file_visibility.md %}) tables.
+It also adds the `branch_id` columns and the tables for branches, snapshot tags, and id counters.
+Inlined data must be flushed before the migration.
+A 1.0 catalog is first migrated to 1.1.
 
 ### Data Storage
 
