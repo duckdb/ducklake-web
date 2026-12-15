@@ -7,7 +7,7 @@ In DuckDB, DuckLake is supported through the [`ducklake` extension](https://duck
 
 ## Installation
 
-DuckLake 1.1 requires DuckDB 2.0.0 or later.
+DuckLake 2.0 requires DuckDB 2.1.0 or later.
 Install the [latest DuckDB release](https://duckdb.org/install/).
 
 ```sql
@@ -153,4 +153,4 @@ DETACH my_ducklake;
 
 ## Using DuckLake from a Client
 
-DuckLake 1.1 requires [DuckDB 2.0.0 or later](https://duckdb.org/docs/current/clients/overview).
+DuckLake 2.0 requires [DuckDB 2.1.0 or later](https://duckdb.org/docs/current/clients/overview).

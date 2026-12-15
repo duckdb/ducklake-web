@@ -9,7 +9,7 @@ Welcome to the DuckLake documentation. This documentation has two parts:
 * **[The DuckLake specification]({% link docs/preview/specification/introduction.md %}):** The specification of the DuckLake lakehouse format. It describes the SQL tables and queries used to define the catalog database.
 * **[The `ducklake` DuckDB extension]({% link docs/preview/duckdb/introduction.md %}):** User guide for the `ducklake` DuckDB extension. It presents the features of DuckLake through examples.
 
-DuckLake 1.1 requires DuckDB 2.0.0 or later.
+DuckLake 2.0 requires DuckDB 2.1.0 or later.
 For existing catalogs, see [“Upgrading to DuckLake 2.0”]({% link docs/preview/duckdb/migrations/upgrading_to_ducklake_2_0.md %}).
 
 ## When Should I Use DuckLake?
