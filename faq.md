@@ -323,6 +323,28 @@ Yes, you can copy from [DuckLake to Iceberg]({% post_url 2025-09-17-ducklake-03 
 
 <div class="qa-wrap" markdown="1">
 
+### Can I query my Iceberg tables with DuckLake?
+
+<div class="answer" markdown="1">
+
+Yes, the DuckDB `iceberg` extension provides the [`iceberg_to_ducklake` function](https://duckdb.org/docs/current/core_extensions/iceberg/iceberg_functions#iceberg_to_ducklake), which copies the metadata of an attached Iceberg catalog to a DuckLake catalog without copying the data files.
+This allows querying Iceberg tables as if they were DuckLake tables, including their previous snapshots.
+Tables that contain equality delete files cannot be converted.
+Iceberg tables with equality delete files can come from ingestion tools such as [OLake Go](https://olake.io/docs/), which replicates PostgreSQL, MySQL, MongoDB, Oracle, SQL Server, Db2, Kafka, and S3 into Apache Iceberg with CDC.
+
+> Warning Currently, `iceberg_to_ducklake` only accepts DuckLake 0.4 catalogs, which recent DuckDB versions can no longer create. See [duckdb-iceberg#1717](https://github.com/duckdb/duckdb-iceberg/issues/1717) for the status.
+
+</div>
+
+</div>
+
+
+
+
+<!-- ----- ----- ----- ----- ----- ----- Q&A entry ----- ----- ----- ----- ----- ----- -->
+
+<div class="qa-wrap" markdown="1">
+
 ### Are DuckDB database files supported as the _data files_ for DuckLake?
 
 <div class="answer" markdown="1">
