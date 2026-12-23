@@ -67,6 +67,11 @@ This allows a reasonable amount of multi-processing support (effectively hiding 
 Use the `sqlite:` prefix or `META_TYPE 'sqlite'` when attaching a SQLite metadata file.
 Do not rely on an unprefixed file being detected automatically.
 
+With remote pushdown, SQLite looks up the latest snapshot without sending every snapshot ID to DuckDB.
+This setting requires DuckDB 2.0.1 or later and is disabled by default.
+To enable it, load the `sqlite` extension and run `SET sqlite_enable_remote_pushdown = true;` before attaching the catalog.
+To apply the setting to an attached catalog, switch to another database with `USE`, [detach the catalog]({% link docs/stable/duckdb/introduction.md %}#detaching-from-a-ducklake), and attach it again.
+
 ## Quack
 
 The [`quack` extension](https://duckdb.org/docs/current/quack/overview) allows multiple DuckLake clients to connect to a DuckDB catalog hosted by a Quack server.
