@@ -259,6 +259,10 @@
                   "url": "backups_and_recovery"
                 },
                 {
+                  "page": "Bulk Import",
+                  "url": "bulk_import"
+                },
+                {
                   "page": "Public DuckLake on Object Storage",
                   "url": "public_ducklake_on_object_storage"
                 },
