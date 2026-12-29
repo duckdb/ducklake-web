@@ -23,7 +23,8 @@ The `ducklake_snapshot_changes` table contains a summary of changes made by a sn
     - `created_scalar_macro:⟨schema_path⟩.⟨macro_name⟩`{:.language-sql .highlight}: the snapshot created a scalar macro.
     - `created_table_macro:⟨schema_path⟩.⟨macro_name⟩`{:.language-sql .highlight}: the snapshot created a table macro.
     - `inserted_into_table:⟨table_id⟩`{:.language-sql .highlight}: the snapshot inserted data into the given table.
-    - `deleted_from_table:⟨table_id⟩`{:.language-sql .highlight}: the snapshot deleted data from the given table.
+    - `deleted_from_table:⟨table_id⟩`{:.language-sql .highlight}: the snapshot deleted rows by writing a delete file or removing an entire data file from the table.
+      In the latter case, the snapshot sets `end_snapshot` in [`ducklake_data_file`]({% link docs/stable/specification/tables/ducklake_data_file.md %}).
     - `compacted_table:⟨table_id⟩`{:.language-sql .highlight}: the snapshot ran a compaction operation on the given table. Written only by older DuckLake versions.
     - `merge_adjacent:⟨table_id⟩`{:.language-sql .highlight}: the snapshot merged adjacent files of the given table.
     - `rewrite_delete:⟨table_id⟩`{:.language-sql .highlight}: the snapshot rewrote files to remove deleted rows.
@@ -35,7 +36,8 @@ The `ducklake_snapshot_changes` table contains a summary of changes made by a sn
     - `dropped_view:⟨view_id⟩`{:.language-sql .highlight}: the snapshot dropped the given view.
     - `dropped_scalar_macro:⟨macro_id⟩`{:.language-sql .highlight}: the snapshot dropped a scalar macro.
     - `dropped_table_macro:⟨macro_id⟩`{:.language-sql .highlight}: the snapshot dropped a table macro.
-    - `altered_table:⟨table_id⟩`{:.language-sql .highlight}: the snapshot altered the given table.
+    - `altered_table:⟨table_id⟩`{:.language-sql .highlight}: the snapshot changed the table definition, for example by adding a column, changing the partitioning key, or setting a table comment.
+      Inserting or deleting rows alone does not count as a table alteration.
     - `altered_view:⟨view_id⟩`{:.language-sql .highlight}: the snapshot altered the given view.
 - `author` is the author of the snapshot.
 - `commit_message` is the commit message associated with the snapshot.
