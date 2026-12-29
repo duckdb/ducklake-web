@@ -4,6 +4,7 @@ title: Partitioning
 ---
 
 The `PARTITIONED BY` clause defines a table's partitioning key as an ordered list of expressions.
+Each expression must be a column or one of the partition transforms listed below.
 DuckLake groups rows by the values of these expressions when writing Parquet files.
 For example, `PARTITIONED BY (year(ts), month(ts))` puts rows from different months or years in separate files.
 
@@ -68,7 +69,7 @@ ALTER TABLE tbl RESET PARTITIONED BY;
 
 Setting the same partitioning key again or resetting an already unpartitioned table is a no-op.
 
-DuckLake supports the following partition clauses:
+DuckLake supports the following partition transforms.
 
 <div class="monospace_table"></div>
 
