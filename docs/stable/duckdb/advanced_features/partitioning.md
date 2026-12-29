@@ -3,18 +3,20 @@ layout: docu
 title: Partitioning
 ---
 
-DuckLake tables can be partitioned by a user-defined set of partition keys.
-When a DuckLake table has partitioning keys defined, any new data written to Parquet is split up into separate data files along the partitioning keys.
+The `PARTITIONED BY` clause defines a table's partitioning key as an ordered list of expressions.
+Each expression must be a column or one of the partition transforms listed below.
+DuckLake groups rows by the values of these expressions when writing Parquet files.
+For example, `PARTITIONED BY (year(ts), month(ts))` puts rows from different months or years in separate files.
+
 During query planning, DuckLake uses file-level zone maps (per-column min/max statistics stored in `ducklake_file_column_stats`) to decide which files to scan.
 For order-preserving partition transforms (`identity`, `year`, and the `epoch_*` transforms), partitioned writes naturally produce tight zone maps on the partition column, so file-level pruning effectively narrows scans to the matching partition files.
 Equality and `IN` filters on bucketed columns can also prune partition files.
 
-The partitioning keys defined on a table only affect new data written to the table.
-Previously written data will be kept partitioned by the keys the table had when that data was written.
-This allows the partition layout of a table to evolve over-time as needed.
+Changing the partitioning key only affects new writes.
+Existing files keep their original partitioning.
 
-The partitioning keys for a file are stored in DuckLake.
-These keys do not need to be necessarily stored within the files, or in the paths to the files.
+For each partitioned file, DuckLake stores the [partition values]({% link docs/stable/specification/tables/ducklake_file_partition_value.md %}) in the catalog.
+These values need not appear in the file or its path.
 
 ## Examples
 
@@ -35,9 +37,7 @@ CREATE TABLE events_by_day PARTITIONED BY (epoch_day(ts)) SORTED BY (ts) AS
     SELECT * FROM tbl;
 ```
 
-Set the partitioning keys of a table, such that new data added to the table is partitioned by these keys.
-
-To partition on a column, use:
+Use `ALTER TABLE` to set the partitioning key on an existing table.
 
 ```sql
 ALTER TABLE tbl SET PARTITIONED BY (part_key);
@@ -61,15 +61,15 @@ Bucket partitioning can be combined with other transforms:
 ALTER TABLE tbl SET PARTITIONED BY (bucket(8, user_id), month(ts));
 ```
 
-Remove the partitioning keys of a table, such that new data added to the table is no longer partitioned.
+Remove the partitioning key to stop partitioning new data.
 
 ```sql
 ALTER TABLE tbl RESET PARTITIONED BY;
 ```
 
-Setting the same partition keys again or resetting an already unpartitioned table is a no-op.
+Setting the same partitioning key again or resetting an already unpartitioned table is a no-op.
 
-DuckLake supports the following partition clauses:
+DuckLake supports the following partition transforms.
 
 <div class="monospace_table"></div>
 
