@@ -30,6 +30,14 @@ SELECT * FROM my_ducklake.snapshots();
 |           1 | 2026-04-10 12:57:02.439404+02 |              1 | {tables_created=[main.people]} | NULL   | NULL           | NULL              |
 |           2 | 2026-04-10 12:57:02.449289+02 |              1 | {inlined_insert=[1]}           | NULL   | NULL           | NULL              |
 
+The `snapshots()` function parses the `changes_made` text in [`ducklake_snapshot_changes`]({% link docs/stable/specification/tables/ducklake_snapshot_changes.md %}) into the `changes` map.
+The map keys can differ from the names stored in the catalog.
+For example, `changes['tables_created']` returns `[main.people]` for snapshot 1, which records `created_table:"main"."people"`.
+
+Snapshot 2 shows `inlined_insert` because the single row fits within the [data inlining]({% link docs/stable/duckdb/advanced_features/data_inlining.md %}) limit.
+If the insert exceeds `data_inlining_row_limit` (10 rows by default), DuckLake records `inserted_into_table:1` for this table.
+The `changes` map then shows `{tables_inserted_into=[1]}`.
+
 It is also possible to retrieve the latest snapshot id visible to the current transaction directly with a function.
 
 ```sql
