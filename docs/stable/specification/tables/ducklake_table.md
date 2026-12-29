@@ -3,7 +3,12 @@ layout: docu
 title: ducklake_table
 ---
 
-This table describes tables. Inception!
+Each row describes a table for a range of snapshots.
+Renaming a table keeps its `table_id` and `table_uuid`, so `table_id` alone cannot serve as the primary key.
+
+For example, renaming a table in snapshot 2 sets `end_snapshot` to 2 on the row with the old name.
+The row with the new name has `begin_snapshot` set to 2.
+When joining on `table_id`, apply the [snapshot filter]({% link docs/stable/specification/queries.md %}#list-tables) to avoid matching both names.
 
 | Column name        | Column type |             |
 | ------------------ | ----------- | ----------- |
@@ -16,10 +21,11 @@ This table describes tables. Inception!
 | `path`             | `VARCHAR`   |             |
 | `path_is_relative` | `BOOLEAN`   |             |
 
-- `table_id` is the numeric identifier of the table. `table_id` is incremented from `next_catalog_id` in the `ducklake_snapshot` table.
+- `table_id` is the numeric identifier assigned to a new table from `next_catalog_id` in the [`ducklake_snapshot` table]({% link docs/stable/specification/tables/ducklake_snapshot.md %}).
 - `table_uuid` is a UUID that gives a persistent identifier for this table. The UUID is stored here for compatibility with existing lakehouse formats.
-- `begin_snapshot` refers to a `snapshot_id` from the `ducklake_snapshot` table. The table exists *starting with* this snapshot id.
-- `end_snapshot` refers to a `snapshot_id` from the `ducklake_snapshot` table. The table exists *up to but not including* this snapshot id. If `end_snapshot` is `NULL`, the table is currently valid.
+- `begin_snapshot` is the first snapshot in which this row is valid.
+- `end_snapshot` is the first snapshot in which this row is no longer valid.
+  If `end_snapshot` is `NULL`, the row is still valid.
 - `schema_id` refers to a `schema_id` from the `ducklake_schema` table.
 - `table_name` is the name of the table, e.g., `my_table`.
 - `path` is the `data_path` of the table.
