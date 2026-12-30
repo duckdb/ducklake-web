@@ -35,8 +35,7 @@ Delete files contain the positions of rows that are deleted within a data file. 
 - `footer_size` is the size of the file metadata footer, in the case of Parquet the Thrift data. This is an optimization that allows for faster reading of the file. For a Puffin container, it includes the JSON payload and the 16-byte footer structure. A bare deletion vector has no footer and stores `0`.
 - `encryption_key` contains the encryption for the file if [encryption]({% link docs/stable/duckdb/advanced_features/encryption.md %}) is enabled. Puffin files are written without encryption, even if this field is populated.
 - `partial_max` is the maximum snapshot id stored in a partial deletion file. When multiple deletes target the same data file across different snapshots, the deletion file is rewritten as a partial deletion file that tracks which rows were deleted in which snapshot. This column stores the highest snapshot id present in such a file. It is `NULL` for standard (non-partial) delete files.
-- `row_group_count` is the number of Parquet row groups in the delete file, or `NULL` for Puffin files or when unknown.
-  A migration from format version 1.0 to 1.1 keeps `NULL` for existing delete files because it adds the column without scanning their footers.
+- `row_group_count` is the number of Parquet row groups in the delete file, or `NULL` for Puffin files or when unknown. A migration from format version 1.0 to 1.1 leaves the count `NULL` for existing delete files because it adds the column without scanning their footers.
 
 DuckLake format version 1.1 supports Puffin files with cumulative deletion vectors for several snapshots. Each vector's `ducklake-snapshot-id` property identifies its snapshot. Readers select the vector with the greatest snapshot id that does not exceed the requested snapshot. A file for a single deletion snapshot can contain a bare `deletion-vector-v1` blob, whose snapshot is given by `begin_snapshot`.
 
