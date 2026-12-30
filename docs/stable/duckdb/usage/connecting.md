@@ -9,6 +9,7 @@ In the `ATTACH` command, you must specify the [catalog database]({% link docs/st
 When attaching, a new DuckLake is automatically created if none exists in the specified catalog database.
 
 Note that the data storage location only has to be specified when creating a new DuckLake.
+When creating a new DuckLake in a DuckDB database file, the data storage location defaults to `⟨metadata_file⟩.files`.
 When connecting to an existing DuckLake, the data storage location is loaded from the catalog database.
 
 ```sql
@@ -102,7 +103,7 @@ The following parameters are supported for `ATTACH`:
 | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | `CREATE_IF_NOT_EXISTS`                             | Creates a new DuckLake if the specified one does not already exist                                                      | `true` (`false` with `READ_ONLY`)                                                                                 |
 | `DATA_INLINING_ROW_LIMIT`                          | The number of rows for which [data inlining]({% link docs/stable/duckdb/advanced_features/data_inlining.md %}) is used  | `ducklake_default_data_inlining_row_limit` (`10`)                                                                                     |
-| `DATA_PATH`                                        | The storage location of the data files                                                                                  | `⟨metadata_file⟩.files`{:.language-sql .highlight} for DuckDB files, required otherwise |
+| `DATA_PATH`                                        | The storage location of the data files                                                                                  | `⟨metadata_file⟩.files`{:.language-sql .highlight} for DuckDB files, required on first creation in other catalogs |
 | `DUCKLAKE_VERSION`                                 | Requested catalog version: `'1.0'` or `'1.1'` (migration also requires `AUTOMATIC_MIGRATION`)                            | `ducklake_default_version`                                                             |
 | `ENCRYPTED`                                        | Whether or not data is stored encrypted                                                                                 | `false`                                                                                 |
 | `META_⟨PARAMETER_NAME⟩`{:.language-sql .highlight} | Pass `⟨PARAMETER_NAME⟩`{:.language-sql .highlight} to the catalog server                                                |                                                                                         |
