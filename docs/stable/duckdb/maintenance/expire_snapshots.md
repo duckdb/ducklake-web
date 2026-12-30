@@ -29,6 +29,9 @@ CALL ducklake_expire_snapshots('my_ducklake', older_than => now() - INTERVAL '1 
 
 The `versions` and `older_than` parameters cannot be combined.
 
+When neither `versions` nor `older_than` is passed, `ducklake_expire_snapshots` uses the `expire_older_than` option.
+If `expire_older_than` is not set, the call expires no snapshots.
+
 The below command performs a *dry run*, which only lists the snapshots that will be deleted, instead of actually deleting them.
 
 ```sql

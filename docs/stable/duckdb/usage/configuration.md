@@ -48,7 +48,7 @@ Configuration is persisted in the [`ducklake_metadata`]({% link docs/stable/spec
 | `created_by`                   | Tool used to write the DuckLake                                                                           |          |
 | `data_inlining_row_limit`      | Maximum amount of rows to inline in a single insert                                                       | `10`     |
 | `data_path`                    | Path to data files                                                                                        |          |
-| `delete_older_than`            | How old unused files must be to be removed by cleanup functions                                           |          |
+| `delete_older_than`            | How old unused files must be to be removed by cleanup functions                                           | `2 days` |
 | `encrypted`                    | Whether or not to encrypt Parquet files written to the data path                                          | `false`  |
 | `expire_older_than`            | How old snapshots must be to be expired by default                                                        |          |
 | `hive_file_pattern`            | If partitioned data should be written in a Hive-style folder structure                                    | `true`   |
