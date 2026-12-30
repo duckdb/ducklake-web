@@ -43,6 +43,10 @@ Limit the number of rewrite operations per table:
 CALL ducklake_rewrite_data_files('my_ducklake', max_compacted_files => 10);
 ```
 
+The `max_compacted_files` argument accepts a positive integer and limits the number of rewrite operations per table.
+A single operation can rewrite multiple input files.
+If the argument is omitted, no limit is applied.
+
 Set a specific threshold for the whole catalog:
 
 ```sql
