@@ -42,3 +42,4 @@ Data files contain the actual row data.
 - `mapping_id` refers to a `mapping_id` from the [`ducklake_column_mapping` table]({% link docs/stable/specification/tables/ducklake_column_mapping.md %}).
 - `partial_max` is the maximum snapshot id stored in a partial data file. When multiple snapshots are [merged into a single file]({% link docs/stable/duckdb/maintenance/merge_adjacent_files.md %}), per-row snapshot ownership is tracked via the `_ducklake_internal_snapshot_id` column embedded in the Parquet file. `partial_max` records the highest snapshot id present in that merged file, so reads and time travel can determine whether snapshot filtering is necessary. If it is `NULL`, all rows were inserted at `begin_snapshot`.
 - `row_group_count` is the number of Parquet row groups in the file, or `NULL` if unknown.
+  A migration from format version 1.0 to 1.1 keeps `NULL` for existing data files because it adds the column without scanning their footers.
