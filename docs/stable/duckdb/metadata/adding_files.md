@@ -95,11 +95,12 @@ In general, types of columns in the source Parquet file must match the type as d
 | `variant`       | `variant`                                       |
 | `geometry`      | `geometry`                                      |
 
-The `decimal(P, S)` row describes the types that registration accepts, not a guarantee that every value converts without loss.
-To guarantee a lossless cast, the target DuckLake column must have at least as many integer digits (precision minus scale) as the source Parquet column.
+The `decimal(P, S)` row describes the types that registration accepts, not a guarantee that every value fits the table type.
+To guarantee that every value fits, the target DuckLake column must have at least as many integer digits (precision minus scale) as the source Parquet column.
 Alternatively, validate that the actual values fit the target type before adding the file.
-Registration can otherwise succeed and reading the file can fail with an out-of-range conversion.
-For example, registering a Parquet `DECIMAL(5,0)` value of `99999` into a `DECIMAL(5,2)` column succeeds, but reading it fails, while `999` reads as `999.00`.
+If the file has exact minimum and maximum statistics for the column, which DuckDB writes, registration checks them and throws an error for a value that does not fit.
+Without exact statistics, registration can succeed and reading the file can fail with an out-of-range conversion error.
+For example, a DuckDB-written Parquet `DECIMAL(5, 0)` value of `99999` cannot be added to a `DECIMAL(5, 2)` column, while `999` can be added and reads as `999.00`.
 
 Parquet `FLOAT16` columns are read as `FLOAT`.
 `TIMETZ` values are normalized to UTC when read from Parquet.
