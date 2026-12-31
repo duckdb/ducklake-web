@@ -29,5 +29,28 @@ If these options are not provided via the `ducklake.set_option` function, `CHECK
 CHECKPOINT;
 ```
 
+`CHECKPOINT` flushes [inlined data]({% link docs/stable/duckdb/advanced_features/data_inlining.md %}) for all eligible tables in a single statement.
+A table is eligible when the `auto_compact` option is `true` for it.
+The all-table flush runs in a single transaction, so if the flush of any eligible table fails, no eligible table is flushed.
+Flushing a table with a large amount of inlined data can exceed the DuckDB `memory_limit` and fail with an `Out of Memory Error`, even when `temp_directory` is set.
+
+Flush a table on its own with `ducklake_flush_inlined_data`:
+
+```sql
+ATTACH 'ducklake:my_ducklake.ducklake' AS my_ducklake;
+USE my_ducklake;
+CREATE TABLE my_ducklake.checkpoint_example (i INTEGER);
+INSERT INTO my_ducklake.checkpoint_example VALUES (1);
+CALL ducklake_flush_inlined_data('my_ducklake', table_name => 'checkpoint_example');
+```
+
+If the table-specific flush runs out of memory, set `memory_limit` above its current value and repeat the named `CALL`.
+Read the current value with `SELECT current_setting('memory_limit');`, then raise it with `SET memory_limit = '⟨value⟩';`{:.language-sql .highlight}.
+By default, `memory_limit` is 80% of the machine's memory, or of the container's memory limit if that is lower.
+`memory_limit` is a DuckDB instance-level setting, so it affects all connections to the same DuckDB instance, not only the calling connection.
+
+The `data_inlining_row_limit` option counts rows, not bytes.
+A table of wide rows can hold a large amount of inlined data even when each insert stays under the row limit.
+
 The `ducklake_target_file_size` setting overrides the persistent `target_file_size` option during `CHECKPOINT`.
 `CHECKPOINT` also uses S3 credentials configured with `SET` on the calling connection.
