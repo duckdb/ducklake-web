@@ -189,6 +189,10 @@ When using PostgreSQL or SQLite as the metadata catalog, nested types (`STRUCT`,
 Inlining of `VARIANT` columns is supported with DuckDB and Quack, and with PostgreSQL and SQLite when using DuckLake format version 1.1.
 PostgreSQL and SQLite use a binary encoding that preserves type information, including for `VARIANT` fields nested inside `STRUCT`, `MAP`, or `LIST` values.
 
+Inlined `VARIANT` values in a SQLite metadata catalog can lose their declared `DECIMAL` precision, even though the value and scale are preserved.
+For example, `0::DECIMAL(18,9)::VARIANT` and `1.5::DECIMAL(18,9)::VARIANT` are read back as `DECIMAL(9, 9)` and `DECIMAL(10, 9)`.
+Flushing persists the narrower widths.
+
 > Warning DuckDB cannot write SQL types such as `STRUCT(v VARIANT)` or `VARIANT[]` to Parquet, so flushing them, running `CHECKPOINT`, or exceeding the inlining limit fails.
 > Top-level `VARIANT` columns can contain object and array values.
 
