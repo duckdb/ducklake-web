@@ -5,6 +5,13 @@ title: List Files
 
 The `ducklake_list_files` function can be used to list the data files and corresponding delete files that belong to a given table, optionally for a given snapshot.
 
+By default, `ducklake_list_files` lists the files at the current snapshot.
+To list the files at another snapshot, pass either `snapshot_version` or `snapshot_time`.
+The two arguments are mutually exclusive, and passing both raises an error.
+Rows stored in the metadata catalog by [data inlining]({% link docs/stable/duckdb/advanced_features/data_inlining.md %}) have no physical file to list and do not appear in the result.
+Flushing inlined data can add files to the list for a historical snapshot that previously had no files.
+The logical rows of that snapshot remain the same.
+
 ## Usage
 
 List all files:
