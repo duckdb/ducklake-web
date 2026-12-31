@@ -45,8 +45,8 @@ CALL ducklake_flush_inlined_data('my_ducklake', table_name => 'checkpoint_exampl
 ```
 
 If the table-specific flush runs out of memory, set `memory_limit` above its current value and repeat the named `CALL`.
-Read the current value with `SELECT current_setting('memory_limit');`, then raise it with `SET memory_limit = '⟨value⟩';`.
-By default, `memory_limit` is 80% of the machine memory.
+Read the current value with `SELECT current_setting('memory_limit');`, then raise it with `SET memory_limit = '⟨value⟩';`{:.language-sql .highlight}.
+By default, `memory_limit` is 80% of the machine's memory, or of the container's memory limit if that is lower.
 `memory_limit` is a DuckDB instance-level setting, so it affects all connections to the same DuckDB instance, not only the calling connection.
 
 The `data_inlining_row_limit` option counts rows, not bytes.
