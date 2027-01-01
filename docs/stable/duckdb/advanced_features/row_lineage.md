@@ -10,7 +10,7 @@ The identifier is preserved when the row is moved between files – for example 
 The `rowid` column can be used to track whether the addition of files actually introduces new rows into DuckLake, or whether the operation is simply moving files around.
 This is used internally in the [data change feed]({% link docs/stable/duckdb/advanced_features/data_change_feed.md %}) to differentiate between update operations and delete + insert operations.
 
-## Row IDs Before and After Commit
+## Temporary and Persistent Row IDs
 
 A newly inserted row has a temporary `rowid` until the transaction commits.
 To track the row across transactions, read its `rowid` after `COMMIT`.
